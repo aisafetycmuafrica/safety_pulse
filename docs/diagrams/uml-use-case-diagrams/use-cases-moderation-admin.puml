@@ -1,0 +1,60 @@
+@startuml use-cases-moderation-admin
+!pragma layout smetana
+left to right direction
+title Moderation & administration use cases
+skinparam shadowing false
+
+actor Member
+actor Moderator
+actor Admin
+actor Scheduler <<system>>
+Admin -|> Moderator
+
+rectangle "SafetyPulse" {
+  usecase "Submit item via URL" as Sub
+  usecase "AI pre-fill fields" as Pre
+  usecase "Report item" as Rep
+  usecase "Review moderation queue" as Q
+  usecase "Approve submission" as Ap
+  usecase "Reject / request changes" as Rj
+  usecase "Edit item, summary, topics" as Ed
+  usecase "Resolve / dismiss report" as Res
+  usecase "Archive item" as Arc
+  usecase "Notify submitter" as Notif
+  usecase "Write audit log" as Aud
+  usecase "Create / edit source" as Src
+  usecase "Test source (dry run)" as Dry
+  usecase "Trigger source run" as Run
+  usecase "View ingestion runs & health" as Health
+  usecase "Change user role" as Role
+  usecase "Edit topic taxonomy" as Tax
+  usecase "View LLM cost dashboard" as Cost
+  usecase "Alert on failing source" as Alert
+}
+
+Member --> Sub
+Sub ..> Pre : <<include>>
+Member --> Rep
+Moderator --> Q
+Q <.. Ap : <<extend>>
+Q <.. Rj : <<extend>>
+Moderator --> Ed
+Moderator --> Res
+Res <.. Arc : <<extend>>
+Ap ..> Notif : <<include>>
+Rj ..> Notif : <<include>>
+Ap ..> Aud : <<include>>
+Rj ..> Aud : <<include>>
+Ed ..> Aud : <<include>>
+Admin --> Src
+Src <.. Dry : <<extend>>
+Admin --> Run
+Admin --> Health
+Admin --> Role
+Role ..> Aud : <<include>>
+Admin --> Tax
+Admin --> Cost
+Scheduler --> Run
+Scheduler --> Alert
+Alert --> Admin
+@enduml

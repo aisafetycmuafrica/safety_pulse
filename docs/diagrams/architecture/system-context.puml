@@ -1,0 +1,31 @@
+@startuml system-context
+!pragma layout smetana
+!include <C4/C4_Context>
+title SafetyPulse v2 — System Context (C4 level 1)
+LAYOUT_WITH_LEGEND()
+
+Person(visitor, "Visitor", "Browses papers, news, policy, events, opportunities without an account")
+Person(member, "Member", "Follows topics, bookmarks, gets digests & reminders, submits items, learns")
+Person(moderator, "Moderator", "Reviews submissions & reports, curates learning paths")
+Person(admin, "Admin", "Manages sources, users, taxonomy; watches ingestion health")
+Person_Ext(apiconsumer, "API consumer", "Community sites, bots, researchers using the public API")
+
+System(sp, "SafetyPulse", "Aggregates, enriches and personalises AI safety research, news, policy, events and opportunities")
+
+System_Ext(sources, "Content sources", "arXiv, Semantic Scholar, RSS/blogs, Greenhouse & Lever job boards, Alignment Forum, Tavily search, org websites")
+System_Ext(llm, "Anthropic Claude API", "Summaries, topic tagging, field extraction, Ask answers with citations")
+System_Ext(email, "Email provider", "Transactional + digest email (Resend/SES)")
+System_Ext(oauth, "OAuth providers", "Google, GitHub")
+System_Ext(chat, "Community channels", "Discord / Slack / Telegram webhooks")
+
+Rel(visitor, sp, "Reads, searches", "HTTPS")
+Rel(member, sp, "Uses", "HTTPS")
+Rel(moderator, sp, "Moderates", "HTTPS")
+Rel(admin, sp, "Administers", "HTTPS")
+Rel(apiconsumer, sp, "Reads", "REST + API key, RSS, iCal")
+Rel(sp, sources, "Fetches content", "HTTPS APIs / RSS / HTML")
+Rel(sp, llm, "Enriches & answers", "HTTPS")
+Rel(sp, email, "Sends digests, reminders, magic links", "HTTPS API")
+Rel(sp, oauth, "Authenticates users", "OAuth 2.0 / OIDC")
+Rel(sp, chat, "Posts community digests", "Webhooks")
+@enduml

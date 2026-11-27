@@ -1,0 +1,56 @@
+@startuml search-and-ask
+title Hybrid search and "Ask SafetyPulse" (RAG with citations)
+skinparam shadowing false
+autonumber
+
+actor User
+participant "Web\n(AskPanel)" as Web
+participant "API\n/api/v1/ask" as API
+participant "RateLimiter\n(Redis)" as RL
+participant "SearchService" as S
+participant "EmbeddingProvider" as Emb
+database "PostgreSQL\n(tsvector + pgvector)" as DB
+participant "AnthropicLLMClient" as LLM
+participant "Claude API" as Claude
+
+User -> Web : types question
+Web -> API : POST /ask {question, filters}\nAccept: text/event-stream
+API -> RL : check(user|ip, "ask")
+alt over limit
+  API --> Web : 429 problem+json
+end
+API -> S : retrieve(question, k=10)
+S -> Emb : embed(question)
+par
+  S -> DB : full-text top 50 (ts_rank_cd)
+else
+  S -> DB : vector top 50 (cosine, HNSW)
+end
+S -> S : reciprocal rank fusion → top 10 published items
+S --> API : items
+alt no relevant items (score < threshold)
+  API --> Web : event: done {answer: "Not enough sources…", citations: []}
+else
+  API -> LLM : stream_with_documents(question, items)
+  note right of LLM
+    each item → document block
+    (title, url, summary, description)
+    citations.enabled = true
+    system: answer only from documents,
+    say when unsure
+  end note
+  LLM -> Claude : messages.stream(model=LLM_MODEL_ASK, ...)
+  loop streaming
+    Claude --> LLM : text delta / citation
+    LLM --> API : AskEvent(token | citation→item_id)
+    API --> Web : SSE event
+    Web --> User : renders answer + [1][2] chips
+  end
+  Claude --> LLM : message_stop (usage, stop_reason)
+  LLM -> DB : INSERT llm_calls (tokens, cost)
+  API -> DB : INSERT qa_queries(question, answer, cited, retrieved)
+  API --> Web : event: done {qa_id}
+end
+User -> Web : 👍 / 👎
+Web -> API : POST /ask/{qa_id}/rating
+@enduml

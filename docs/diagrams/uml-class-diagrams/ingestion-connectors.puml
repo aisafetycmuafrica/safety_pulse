@@ -1,0 +1,93 @@
+@startuml ingestion-connectors
+!pragma layout smetana
+title Ingestion framework — connectors & pipeline
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+
+interface SourceConnector <<Protocol>> {
+  +type: ConnectorType
+  +config_schema: type[BaseModel]
+  +fetch(source: Source, since: datetime | None): AsyncIterator[RawItem]
+}
+abstract class HttpConnector {
+  #client: httpx.AsyncClient
+  #rate_limiter: HostRateLimiter
+  #get(url, **kw): Response
+}
+class RssConnector
+class ArxivConnector
+class SemanticScholarConnector
+class GreenhouseConnector
+class LeverConnector
+class HtmlConnector {
+  config: selectors, pagination
+  respects robots.txt
+}
+class TavilyConnector
+class AlignmentForumConnector
+class ManualConnector
+
+SourceConnector <|.. HttpConnector
+HttpConnector <|-- RssConnector
+HttpConnector <|-- ArxivConnector
+HttpConnector <|-- SemanticScholarConnector
+HttpConnector <|-- GreenhouseConnector
+HttpConnector <|-- LeverConnector
+HttpConnector <|-- HtmlConnector
+HttpConnector <|-- TavilyConnector
+HttpConnector <|-- AlignmentForumConnector
+SourceConnector <|.. ManualConnector
+
+class ConnectorRegistry {
+  -connectors: dict[ConnectorType, SourceConnector]
+  +register(c)
+  +get(type): SourceConnector
+}
+ConnectorRegistry o-- SourceConnector
+
+class RawItem <<dataclass>> {
+  +external_id: str | None
+  +url: str
+  +title: str
+  +body: str | None
+  +published_at: datetime | None
+  +extra: dict
+}
+class ItemDraft <<pydantic>> {
+  +item_type
+  +canonical_url
+  +subtype_fields: dict
+}
+class Normalizer {
+  +normalize(raw, source): ItemDraft
+  -canonicalize_url(url): str
+  -sanitize_html(text): str
+}
+class Deduplicator {
+  +find_existing(draft): Item | None
+  -by_external_id()
+  -by_canonical_url()
+  -by_similarity()
+}
+class RelevanceFilter {
+  +is_relevant(draft): bool
+  ' keyword prefilter for broad sources (arXiv, Tavily)
+}
+class IngestionService {
+  +run(source_id, triggered_by): IngestionRun
+  -upsert(draft, existing)
+  -record_failure(source, exc)
+}
+class EnrichmentService {
+  +enqueue(item_ids)
+}
+
+IngestionService --> ConnectorRegistry
+IngestionService --> Normalizer
+IngestionService --> RelevanceFilter
+IngestionService --> Deduplicator
+IngestionService --> EnrichmentService
+SourceConnector ..> RawItem : yields
+Normalizer ..> ItemDraft : creates
+@enduml

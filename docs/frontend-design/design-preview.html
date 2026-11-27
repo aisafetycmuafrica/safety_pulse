@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafetyPulse v2 — Design Preview</title>
+<style>
+:root{
+  --bg:#FAFAF7;--surface:#fff;--border:#E4E6E1;--text:#14201C;--muted:#5B6763;
+  --primary:#0E7C66;--primary-ink:#fff;--primary-soft:#E3F2EE;--accent:#C2410C;--warn:#B45309;--ai:#6D28D9;--ai-soft:#F1EAFE;
+  --t-paper:#2563EB;--t-news:#0891B2;--t-policy:#7C3AED;--t-event:#DB2777;--t-opportunity:#0E7C66;--t-resource:#CA8A04;
+  --r-sm:6px;--r:10px;--shadow:0 4px 18px rgba(20,32,28,.08);
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+[data-theme=dark]{
+  --bg:#0E1412;--surface:#151D1A;--border:#26302C;--text:#E8EEEB;--muted:#9AA7A2;
+  --primary:#35C4A2;--primary-ink:#06231C;--primary-soft:#123029;--accent:#FB923C;--warn:#FBBF24;--ai:#B794F6;--ai-soft:#2A2140;
+  --shadow:0 4px 18px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}
+a{color:var(--primary);text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.tabular{font-variant-numeric:tabular-nums}
+
+/* preview chrome */
+.chrome{position:sticky;top:0;z-index:50;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 16px;background:#1f2937;color:#e5e7eb;font-size:13px}
+.chrome b{margin-right:8px}
+.chrome button{background:#374151;border:0;border-radius:6px;padding:5px 10px;color:#e5e7eb}
+.chrome button[aria-pressed=true]{background:#0E7C66;color:#fff}
+.chrome .sp{flex:1}
+.stage{transition:max-width .2s;margin:0 auto}
+.stage.mobile{max-width:390px;border-left:1px solid var(--border);border-right:1px solid var(--border);min-height:100vh}
+
+/* app bar */
+.appbar{display:flex;align-items:center;gap:20px;padding:12px 24px;background:var(--surface);border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;color:var(--text)}
+.logo svg{color:var(--primary)}
+.nav{display:flex;gap:4px}
+.nav a{color:var(--muted);padding:6px 10px;border-radius:var(--r-sm);font-size:14px}
+.nav a.on{color:var(--text);background:var(--primary-soft)}
+.search{flex:1;max-width:360px;display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:var(--r-sm);padding:6px 10px;color:var(--muted);font-size:14px;background:var(--bg)}
+.search kbd{margin-left:auto;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 5px}
+.btn{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-sm);padding:7px 12px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-ink);font-weight:600}
+.btn.ghost{border-color:transparent;background:transparent}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#0E7C66,#CA8A04);display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.bottombar{display:none}
+
+/* layout */
+.page{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;max-width:1180px;margin:0 auto;padding:24px}
+.page.single{grid-template-columns:minmax(0,1fr)}
+h1{font-size:26px;line-height:1.25;margin:0 0 4px}
+h2{font-size:17px;margin:0 0 12px}
+.sub{color:var(--muted);margin:0 0 16px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.tabs button{background:none;border:0;padding:8px 12px;color:var(--muted);border-bottom:2px solid transparent;font-weight:500}
+.tabs button.on{color:var(--text);border-color:var(--primary)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:13px;background:var(--surface);color:var(--text)}
+.chip.on{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:16px}
+
+/* item card */
+.card{position:relative;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--c,var(--border));border-radius:var(--r);padding:14px 16px;margin-bottom:12px;transition:box-shadow .15s}
+.card:hover{box-shadow:var(--shadow)}
+.meta{padding-right:28px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.type{font-weight:600;text-transform:uppercase;letter-spacing:.04em;font-size:11px;color:var(--c)}
+.card h3{font-size:16.5px;line-height:1.35;margin:6px 0}
+.card h3 a{color:var(--text)}
+.summary{margin:0 0 8px;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ai{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--ai);background:var(--ai-soft);border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:1px 8px}
+.badge{white-space:nowrap;font-size:12px;border-radius:999px;padding:1px 8px;font-weight:600}
+.badge.soon{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.badge.mid{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.badge.ok{color:var(--primary);background:var(--primary-soft)}
+.bm{position:absolute;top:12px;right:12px;border:0;background:none;color:var(--muted);padding:4px}
+.bm.on{color:var(--primary)}
+.spacer{flex:1}
+
+/* rails */
+.dl{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid var(--border);font-size:14px}
+.dl:first-of-type{border-top:0}
+.dl span:last-child{white-space:nowrap}
+.path{display:flex;gap:10px;align-items:center;padding:8px 0}
+.prog{height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:4px}
+.prog i{display:block;height:100%;background:var(--primary)}
+
+/* detail */
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.callout{border:1px solid color-mix(in srgb,var(--ai) 30%,var(--border));background:var(--ai-soft);border-radius:var(--r);padding:14px 16px;margin:12px 0}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:8px 12px;font-size:14px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+
+/* ask */
+.askbox{display:flex;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:8px}
+.askbox input{flex:1;border:0;background:transparent;font:inherit;color:var(--text);padding:6px}
+.askbox input:focus{outline:none}
+.answer p{margin:0 0 10px}
+.cite{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:5px;background:var(--primary-soft);color:var(--primary);font-size:11.5px;font-weight:700;vertical-align:2px;margin:0 1px}
+.src{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--border);font-size:14px}
+.src .n{flex:none}
+.cursor{display:inline-block;width:8px;height:16px;background:var(--primary);vertical-align:-2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cursor{animation:none}}
+
+/* admin table */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-weight:500;font-size:12.5px;padding:8px;border-bottom:1px solid var(--border)}
+td{padding:10px 8px;border-bottom:1px solid var(--border)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat .panel{margin:0}
+.stat b{display:block;font-size:24px}
+.stat span{color:var(--muted);font-size:13px}
+
+.screen{display:none}
+.screen.on{display:block}
+
+/* responsive */
+@media (max-width:900px){
+  .page{grid-template-columns:1fr;padding:16px}
+  .nav,.search,.hide-sm{display:none}
+  .appbar{padding:10px 16px}
+  .stat{grid-template-columns:repeat(2,1fr)}
+}
+.stage.mobile .page{grid-template-columns:1fr;padding:16px}
+.stage.mobile .nav,.stage.mobile .search,.stage.mobile .hide-sm{display:none}
+.stage.mobile .appbar{padding:10px 16px}
+.stage.mobile .stat{grid-template-columns:repeat(2,1fr)}
+.stage.mobile .bottombar,.bottombar.force{display:flex}
+.stage.mobile .kv{grid-template-columns:110px 1fr}
+@media (max-width:900px){.bottombar{display:flex}}
+.bottombar{position:sticky;bottom:0;justify-content:space-around;background:var(--surface);border-top:1px solid var(--border);padding:6px 0 10px}
+.bottombar a{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--muted);gap:2px;min-width:56px}
+.bottombar a.on{color:var(--primary)}
+</style>
+</head>
+<body>
+
+<div class="chrome" role="toolbar" aria-label="Preview controls">
+  <b>SafetyPulse v2 · design preview</b>
+  <button data-screen="home" aria-pressed="true">Home</button>
+  <button data-screen="opps" aria-pressed="false">Opportunities</button>
+  <button data-screen="detail" aria-pressed="false">Item detail</button>
+  <button data-screen="ask" aria-pressed="false">Ask</button>
+  <button data-screen="admin" aria-pressed="false">Admin · Sources</button>
+  <span class="sp"></span>
+  <button id="toggleDevice" aria-pressed="false">📱 Mobile</button>
+  <button id="toggleTheme" aria-pressed="false">🌙 Dark</button>
+  <span style="opacity:.7">Sample data only</span>
+</div>
+
+<div class="stage" id="stage">
+  <header class="appbar">
+    <a class="logo" href="#" aria-label="SafetyPulse home">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"/></svg>
+      SafetyPulse
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#" class="on">Feed</a><a href="#">Research</a><a href="#">Policy</a><a href="#">Events</a><a href="#">Opportunities</a><a href="#">Learn</a>
+    </nav>
+    <div class="search" role="search">🔎 Search papers, orgs, topics… <kbd>⌘K</kbd></div>
+    <span class="spacer"></span>
+    <button class="btn hide-sm">✦ Ask</button>
+    <button class="btn ghost" aria-label="Notifications (3 unread)">🔔</button>
+    <div class="avatar" aria-label="Account">AK</div>
+  </header>
+
+  <!-- HOME -->
+  <main class="screen on" id="screen-home">
+    <div class="page">
+      <section>
+        <h1>Good morning, Amina</h1>
+        <p class="sub">14 new items in topics you follow since Monday.</p>
+        <div class="tabs" role="tablist">
+          <button class="on" role="tab" aria-selected="true">For you</button>
+          <button role="tab" aria-selected="false">Latest</button>
+          <button role="tab" aria-selected="false">Trending</button>
+        </div>
+        <div class="chips" aria-label="Followed topics">
+          <span class="chip on">All</span><span class="chip">Interpretability</span><span class="chip">Evals</span><span class="chip">Governance · Africa</span><span class="chip">+ Follow topics</span>
+        </div>
+        <div id="feed"></div>
+      </section>
+      <aside>
+        <div class="panel">
+          <h2>⏰ Closing soon</h2>
+          <div class="dl"><span>Research fellowship · Winter cohort</span><span class="badge soon tabular">3 days</span></div>
+          <div class="dl"><span>Safety workshop @ major ML conference: papers</span><span class="badge soon tabular">6 days</span></div>
+          <div class="dl"><span>Pan-African AI governance grant</span><span class="badge mid tabular">19 days</span></div>
+          <div class="dl"><span>Remote research engineer, evals team</span><span class="badge ok">Rolling</span></div>
+          <p style="margin:10px 0 0"><a href="#">Open calendar →</a></p>
+        </div>
+        <div class="panel">
+          <h2>🧭 Start here</h2>
+          <div class="path"><div style="flex:1"><b>Intro to AI Safety</b><div class="prog"><i style="width:60%"></i></div></div><span class="tabular" style="color:var(--muted);font-size:13px">6/10</span></div>
+          <div class="path"><div style="flex:1"><b>Interpretability 101</b><div class="prog"><i style="width:10%"></i></div></div><span class="tabular" style="color:var(--muted);font-size:13px">1/9</span></div>
+          <div class="path"><div style="flex:1"><b>AI Governance in Africa</b><div class="prog"><i style="width:0"></i></div></div><span style="color:var(--muted);font-size:13px">New</span></div>
+        </div>
+        <div class="panel">
+          <h2>📈 Trending this week</h2>
+          <div class="dl"><span>Scaling monosemantic features to frontier models</span><span style="color:var(--muted)">paper</span></div>
+          <div class="dl"><span>Continental AI strategy: implementation update</span><span style="color:var(--muted)">policy</span></div>
+          <div class="dl"><span>What we learned running 40 eval sprints</span><span style="color:var(--muted)">news</span></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- OPPORTUNITIES -->
+  <main class="screen" id="screen-opps">
+    <div class="page">
+      <section>
+        <h1>Opportunities</h1>
+        <p class="sub">Jobs, fellowships, internships, grants and programs in AI safety.</p>
+        <div class="chips" aria-label="Quick filters">
+          <span class="chip on">✓ Open to me</span><span class="chip on">🌍 Africa-friendly</span><span class="chip">Remote</span><span class="chip">Fellowships</span><span class="chip">Grants</span><span class="chip">Closing in 14 days</span><span class="chip">⚙ More filters</span>
+        </div>
+        <div class="row" style="margin-bottom:12px;color:var(--muted);font-size:13.5px"><span>23 results</span><span class="spacer"></span><span>Sort: <b style="color:var(--text)">Deadline ↑</b></span></div>
+        <div id="oppList"></div>
+      </section>
+      <aside>
+        <div class="panel">
+          <h2>Why "Open to me"?</h2>
+          <p style="margin:0;color:var(--muted);font-size:14px">Based on your profile (🇷🇼 Rwanda · student), we show roles that are remote or explicitly accept applicants from your region. <a href="#">Edit profile</a></p>
+        </div>
+        <div class="panel">
+          <h2>Get these by email</h2>
+          <p style="margin:0 0 10px;color:var(--muted);font-size:14px">Weekly digest of new Africa-friendly opportunities.</p>
+          <button class="btn primary">Subscribe</button> <button class="btn">📅 iCal</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- DETAIL -->
+  <main class="screen" id="screen-detail">
+    <div class="page">
+      <article>
+        <div class="meta"><span class="type" style="--c:var(--t-opportunity)">Fellowship</span>·<span>Sample Research Institute</span>·<span>Posted 20 Nov 2026</span></div>
+        <h1 style="margin-top:6px">AI Safety Research Fellowship: Winter 2027 cohort</h1>
+        <div class="row" style="margin-top:8px"><span class="badge soon">Closes in 3 days · 30 Nov 2026, 23:59 UTC</span><span class="tag">🌐 Remote</span><span class="tag">🌍 Africa-eligible</span><span class="tag">💵 Stipend</span></div>
+        <div class="detail-actions">
+          <a class="btn primary" href="#">Apply on source site ↗</a>
+          <button class="btn">🔖 Saved</button>
+          <button class="btn">⏰ Remind me</button>
+          <button class="btn">📅 Add to calendar</button>
+          <button class="btn ghost">↗ Share</button>
+        </div>
+        <div class="callout">
+          <div style="margin-bottom:6px"><span class="ai">✦ AI summary</span><span style="font-size:12px;color:var(--muted)">Generated from the source page · <a href="#">report a problem</a></span></div>
+          <p style="margin:0 0 8px">A 10-week, fully remote program pairing early-career researchers with mentors on alignment and interpretability projects. Includes a monthly stipend and compute credits; no prior publications required.</p>
+          <p style="margin:0"><b>Why it matters:</b> one of the few programs open to applicants worldwide with funding. Past cohorts have led to full-time research roles.</p>
+        </div>
+        <h2 style="margin-top:20px">Details</h2>
+        <dl class="kv">
+          <dt>Type</dt><dd>Fellowship · stipend</dd>
+          <dt>Location</dt><dd>Remote (any timezone, 4 h overlap with UTC)</dd>
+          <dt>Eligible regions</dt><dd>Worldwide</dd>
+          <dt>Career stage</dt><dd>Student, early career</dd>
+          <dt>Visa sponsorship</dt><dd>Not needed (remote)</dd>
+          <dt>Last verified</dt><dd>2 days ago ✓</dd>
+        </dl>
+        <h2 style="margin-top:20px">Topics</h2>
+        <div class="row"><span class="tag">Alignment</span><span class="tag">Interpretability</span><span class="tag">Research training</span></div>
+        <p style="margin-top:20px;font-size:13px;color:var(--muted)">Source: Sample Research Institute careers page · <a href="#">Report incorrect info</a></p>
+      </article>
+      <aside>
+        <div class="panel"><h2>Related</h2><div id="related"></div></div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ASK -->
+  <main class="screen" id="screen-ask">
+    <div class="page single" style="max-width:860px">
+      <h1>✦ Ask SafetyPulse</h1>
+      <p class="sub">Answers come only from items indexed on SafetyPulse, with sources. AI can make mistakes. Check the sources before relying on an answer.</p>
+      <div class="askbox"><input aria-label="Your question" value="What are the main recent approaches to evaluating dangerous capabilities?"><button class="btn primary">Ask</button></div>
+      <div class="panel answer" style="margin-top:16px" aria-live="polite">
+        <p>Recent work clusters into three approaches. <b>Task-based capability evaluations</b> measure whether a model can complete specific hazardous sub-tasks end to end <span class="cite">1</span><span class="cite">3</span>. <b>Elicitation-focused methods</b> add fine-tuning or scaffolding to estimate an upper bound on what a model could do, rather than what it does by default <span class="cite">2</span>.</p>
+        <p>A third line of work studies <b>evaluation validity</b>: whether results transfer across prompts and whether models can recognise test conditions <span class="cite">4</span>. Several policy documents now reference such evaluations as a precondition for deployment <span class="cite">5</span><span class="cursor"></span></p>
+        <div class="row" style="margin-top:12px;font-size:13px;color:var(--muted)"><span>Was this helpful?</span><button class="btn ghost">👍</button><button class="btn ghost">👎</button><span class="spacer"></span><button class="btn ghost">Copy</button><button class="btn ghost">Share</button></div>
+      </div>
+      <h2>Sources</h2>
+      <div class="panel" id="sources"></div>
+    </div>
+  </main>
+
+  <!-- ADMIN -->
+  <main class="screen" id="screen-admin">
+    <div class="page single">
+      <div class="row"><h1>Sources</h1><span class="spacer"></span><button class="btn">Run all due</button><button class="btn primary">+ New source</button></div>
+      <p class="sub">42 sources · ingestion health over the last 7 days</p>
+      <div class="stat">
+        <div class="panel"><b class="tabular">1,284</b><span>items ingested (7d)</span></div>
+        <div class="panel"><b class="tabular">38 / 42</b><span>sources healthy</span></div>
+        <div class="panel"><b class="tabular">7</b><span>submissions in queue</span></div>
+        <div class="panel"><b class="tabular">$11.40</b><span>LLM spend (7d) of $25 budget</span></div>
+      </div>
+      <div class="panel" style="padding:0;overflow:auto">
+        <table>
+          <thead><tr><th>Source</th><th>Connector</th><th>Type</th><th>Last success</th><th class="tabular">New (7d)</th><th>Failures</th><th></th></tr></thead>
+          <tbody id="srcRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottombar" aria-label="Mobile">
+    <a href="#" class="on">🏠<span>Home</span></a><a href="#">🧭<span>Explore</span></a><a href="#">✦<span>Ask</span></a><a href="#">🔖<span>Saved</span></a><a href="#">👤<span>Me</span></a>
+  </nav>
+</div>
+
+<script>
+const T = {paper:'var(--t-paper)',news:'var(--t-news)',policy:'var(--t-policy)',event:'var(--t-event)',opportunity:'var(--t-opportunity)',resource:'var(--t-resource)'};
+const feed = [
+  {t:'paper',label:'Paper',org:'arXiv · 3 authors',when:'2 h ago',title:'Sparse feature circuits explain refusal behaviour in instruction-tuned models',sum:'Identifies a small set of interpretable features that causally mediate refusals, and shows editing them changes behaviour predictably across prompts.',tags:['Interpretability','Refusals'],ai:true},
+  {t:'opportunity',label:'Fellowship',org:'Sample Research Institute',when:'1 d ago',title:'AI Safety Research Fellowship: Winter 2027 cohort',sum:'Ten-week remote program with mentorship, stipend and compute; open worldwide, no publications required.',tags:['Alignment'],ai:true,badge:['soon','Closes in 3 days'],extra:['🌐 Remote','🌍 Africa-eligible'],bm:true},
+  {t:'policy',label:'Policy · Africa',org:'Continental body',when:'2 d ago',title:'Continental AI strategy: first implementation progress report published',sum:'Reports on national strategy adoption, proposes a shared evaluation capacity and calls for regional safety research funding.',tags:['Governance','Africa'],ai:true},
+  {t:'event',label:'Workshop',org:'Kigali · Hybrid',when:'3 d ago',title:'Responsible AI & Safety Workshop at a regional ML school',sum:'Two-day workshop with tutorials on evals and red-teaming; travel grants available for students in Africa.',tags:['Evals','Community'],ai:true,badge:['mid','Applications close in 19 days']},
+  {t:'news',label:'Blog',org:'Alignment research blog',when:'4 d ago',title:'What we learned running 40 evaluation sprints',sum:'Practical lessons on designing tasks, avoiding contamination and reporting uncertainty in capability evaluations.',tags:['Evals'],ai:true},
+];
+const opps = [
+  {t:'opportunity',label:'Fellowship',org:'Sample Research Institute',when:'Remote',title:'AI Safety Research Fellowship: Winter 2027 cohort',sum:'Ten-week mentored research program with stipend and compute credits.',tags:['Alignment','Interpretability'],badge:['soon','Closes in 3 days'],extra:['🌐 Remote','🌍 Africa-eligible','💵 Stipend'],ai:true,bm:true},
+  {t:'opportunity',label:'Grant',org:'Sample Foundation',when:'Africa',title:'Pan-African AI governance research grants (up to $50k)',sum:'Funding for policy research on AI risk and governance led by African institutions.',tags:['Governance'],badge:['mid','Closes in 19 days'],extra:['🌍 Africa-only'],ai:true},
+  {t:'opportunity',label:'Internship',org:'Sample Evals Lab',when:'Remote · EMEA',title:'Research internship: dangerous capability evaluations',sum:'Six-month paid internship building and validating evaluation tasks.',tags:['Evals'],badge:['mid','Closes in 26 days'],extra:['🌐 Remote (EMEA)','💵 Paid'],ai:true},
+  {t:'opportunity',label:'Job',org:'Sample Safety Org',when:'Remote',title:'Research engineer, interpretability tooling',sum:'Build open-source tooling for mechanistic interpretability research.',tags:['Interpretability','Engineering'],badge:['ok','Rolling'],extra:['🌐 Remote','🛂 Visa N/A'],ai:true},
+];
+function card(i){
+  const extra=(i.extra||[]).map(x=>`<span class="tag">${x}</span>`).join('');
+  const tags=i.tags.map(x=>`<span class="tag">${x}</span>`).join('');
+  const badge=i.badge?`<span class="badge ${i.badge[0]} tabular">${i.badge[1]}</span>`:'';
+  return `<article class="card" style="--c:${T[i.t]}">
+    <div class="meta"><span class="type">${i.label}</span><span>·</span><span>${i.org}</span><span>·</span><span>${i.when}</span></div>
+    <h3><a href="#" onclick="show('detail');return false">${i.title}</a></h3>
+    <p class="summary">${i.ai?'<span class="ai">✦ AI</span>':''}${i.sum}</p>
+    <div class="row">${badge}${extra}${tags}</div>
+    <button class="bm ${i.bm?'on':''}" aria-label="${i.bm?'Remove bookmark':'Bookmark'}" aria-pressed="${!!i.bm}" onclick="this.classList.toggle('on');this.setAttribute('aria-pressed',this.classList.contains('on'))">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="${i.bm?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+    </button></article>`;
+}
+document.getElementById('feed').innerHTML=feed.map(card).join('');
+document.getElementById('oppList').innerHTML=opps.map(card).join('');
+document.getElementById('related').innerHTML=opps.slice(1,3).map(o=>`<div class="dl"><a href="#">${o.title}</a></div>`).join('');
+const srcs=[
+  ['Sample evaluation papers (task-based)','paper','2 d ago'],
+  ['Elicitation and upper-bound capability estimates','paper','5 d ago'],
+  ['Capability evaluation suite: technical report','paper','1 wk ago'],
+  ['Do models notice they are being evaluated?','news','2 wk ago'],
+  ['Frontier model deployment guidance (draft)','policy','3 wk ago'],
+];
+document.getElementById('sources').innerHTML=srcs.map((s,i)=>`<div class="src" ${i===0?'style="border-top:0"':''}><span class="cite n">${i+1}</span><div><a href="#">${s[0]}</a><div class="meta"><span class="type" style="--c:${T[s[1]]}">${s[1]}</span><span>· ${s[2]}</span></div></div></div>`).join('');
+const rows=[
+  ['arXiv: cs.AI/cs.LG/cs.CL safety','arxiv','paper','12 min ago',412,0,'#16a34a'],
+  ['Alignment Forum (curated)','alignment_forum','news','1 h ago',38,0,'#16a34a'],
+  ['Greenhouse: sample-lab','greenhouse','opportunity','3 h ago',6,0,'#16a34a'],
+  ['Tavily: AI policy Africa','tavily','policy','5 h ago',21,0,'#16a34a'],
+  ['Regional ML school events page','html','event','2 d ago',0,3,'#dc2626'],
+  ['Lever: sample-org','lever','opportunity','9 h ago',2,1,'#d97706'],
+];
+document.getElementById('srcRows').innerHTML=rows.map(r=>`<tr><td><span class="dot" style="background:${r[6]}"></span><a href="#">${r[0]}</a></td><td><code>${r[1]}</code></td><td>${r[2]}</td><td>${r[3]}</td><td class="tabular">${r[4]}</td><td class="tabular" style="${r[5]>=3?'color:var(--accent);font-weight:600':''}">${r[5]}</td><td><button class="btn">Run</button></td></tr>`).join('');
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='screen-'+id));
+  document.querySelectorAll('[data-screen]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.screen===id));
+  window.scrollTo(0,0);
+  history.replaceState(null,'','#'+id);
+}
+document.querySelectorAll('[data-screen]').forEach(b=>b.onclick=()=>show(b.dataset.screen));
+const tb=document.getElementById('toggleTheme');
+tb.onclick=()=>{const d=document.documentElement.dataset.theme==='dark';document.documentElement.dataset.theme=d?'':'dark';tb.setAttribute('aria-pressed',!d);tb.textContent=d?'🌙 Dark':'☀️ Light'};
+const dv=document.getElementById('toggleDevice');
+dv.onclick=()=>{const m=document.getElementById('stage').classList.toggle('mobile');dv.setAttribute('aria-pressed',m)};
+const params=new URLSearchParams(location.search);
+if(params.get('theme')==='dark')tb.click();
+if(params.get('device')==='mobile')dv.click();
+if(params.get('shot'))document.querySelector('.chrome').style.display='none';
+if(location.hash)show(location.hash.slice(1));
+</script>
+</body>
+</html>

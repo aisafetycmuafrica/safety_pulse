@@ -1,0 +1,172 @@
+@startuml domain-model
+!pragma layout smetana
+title Domain model (conceptual classes)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+
+abstract class Item {
+  +id: UUID
+  +type: ItemType
+  +title: str
+  +url: str
+  +canonicalUrl: str
+  +summary: AiText
+  +status: ItemStatus
+  +publishedAt: datetime
+  +regions: list[str]
+  --
+  +publish()
+  +archive()
+  +overrideSummary(text, by: User)
+  +isVisibleTo(user): bool
+}
+class Paper {
+  +arxivId: str
+  +doi: str
+  +authors: list[Author]
+  +venue: str
+  +citationCount: int
+}
+class NewsArticle {
+  +publisher: str
+  +category: NewsCategory
+}
+class PolicyUpdate {
+  +jurisdiction: str
+  +region: PolicyRegion
+  +instrument: InstrumentType
+  +policyStatus: PolicyStatus
+}
+class Event {
+  +eventType: EventType
+  +startsAt: datetime
+  +endsAt: datetime
+  +submissionDeadline: datetime
+  +isVirtual: bool
+  --
+  +toICal(): VEvent
+}
+class Opportunity {
+  +oppType: OpportunityType
+  +remotePolicy: RemotePolicy
+  +eligibleRegions: list[str]
+  +deadlineAt: datetime
+  +isRolling: bool
+  --
+  +isOpenTo(user): bool
+  +isExpired(now): bool
+}
+class Resource {
+  +format: ResourceFormat
+  +level: Level
+  +estMinutes: int
+}
+class AiText <<value>> {
+  +summary: str
+  +whyItMatters: str
+  +generatedAt: datetime
+  +overridden: bool
+}
+class Topic {
+  +slug: str
+  +name: str
+}
+class ItemTopic {
+  +confidence: float
+  +assignedBy: AssignedBy
+}
+class Organization {
+  +name: str
+  +type: OrgType
+  +country: str
+}
+class Source {
+  +connectorType: ConnectorType
+  +config: dict
+  +scheduleCron: str
+  +enabled: bool
+  +consecutiveFailures: int
+}
+class IngestionRun {
+  +status: RunStatus
+  +found, created, updated, skipped: int
+}
+class User {
+  +email: str
+  +role: Role
+  +country: str
+  --
+  +can(permission): bool
+}
+class Preferences {
+  +digestFrequency
+  +regions
+  +lowBandwidth: bool
+}
+class Bookmark {
+  +note: str
+}
+class Follow {
+  +targetType
+}
+class Collection {
+  +title: str
+  +visibility: Visibility
+}
+class LearningPath {
+  +title: str
+  +level: Level
+  +status
+}
+class Step {
+  +position: int
+  +externalUrl: str
+}
+class Submission {
+  +status: SubmissionStatus
+  +reviewNote: str
+  --
+  +approve(by)
+  +reject(by, note)
+}
+class Report {
+  +reason: ReportReason
+  +status
+}
+class Reminder {
+  +remindAt: datetime
+}
+
+Item <|-- Paper
+Item <|-- NewsArticle
+Item <|-- PolicyUpdate
+Item <|-- Event
+Item <|-- Opportunity
+Item <|-- Resource
+Item *-- AiText
+Item "1" -- "0..*" ItemTopic
+ItemTopic "0..*" -- "1" Topic
+Topic "0..1" -- "0..*" Topic : parent
+Item "0..*" --> "0..1" Organization : published by
+Item "0..*" --> "0..1" Source : ingested from
+Source "1" *-- "0..*" IngestionRun
+Source "0..*" --> "0..1" Organization
+User "1" *-- "1" Preferences
+User "1" *-- "0..*" Bookmark
+Bookmark "0..*" --> "1" Item
+User "1" *-- "0..*" Follow
+Follow ..> Topic
+Follow ..> Organization
+User "1" *-- "0..*" Collection
+Collection "0..*" o-- "0..*" Item
+User "1" *-- "0..*" Reminder
+Reminder --> Item
+LearningPath "1" *-- "1..*" Step
+Step --> "0..1" Item
+LearningPath --> "0..1" Topic
+User "1" -- "0..*" Submission : submits
+Submission "1" -- "1" Item
+User -- "0..*" Report : files
+Report --> Item
+@enduml

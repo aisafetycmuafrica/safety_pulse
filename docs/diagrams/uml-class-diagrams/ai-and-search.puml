@@ -1,0 +1,88 @@
+@startuml ai-and-search
+!pragma layout smetana
+title AI enrichment, search & Ask — service classes
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+
+interface LLMClient <<Protocol>> {
+  +structured(prompt, schema, purpose, item_id?): BaseModel
+  +submit_batch(requests): BatchId
+  +collect_batch(id): list[Result]
+  +stream_with_documents(question, docs): AsyncIterator[AnswerChunk]
+}
+class AnthropicLLMClient {
+  -client: anthropic.AsyncAnthropic
+  -model_enrich: str
+  -model_ask: str
+  -budget: DailyBudget
+  -meter: LLMMeter
+}
+LLMClient <|.. AnthropicLLMClient
+
+class DailyBudget {
+  +check(estimated_cost)
+  +add(cost)
+}
+class LLMMeter {
+  +record(purpose, model, usage, stop_reason, latency)
+}
+AnthropicLLMClient --> DailyBudget
+AnthropicLLMClient --> LLMMeter
+
+interface EmbeddingProvider <<Protocol>> {
+  +dim: int
+  +embed(texts: list[str]): list[list[float]]
+}
+class LocalEmbeddingProvider {
+  model = "bge-small-en-v1.5"
+}
+class HostedEmbeddingProvider
+EmbeddingProvider <|.. LocalEmbeddingProvider
+EmbeddingProvider <|.. HostedEmbeddingProvider
+
+class EnrichmentService {
+  +enrich_batch(item_ids)
+  +enrich_now(item_id)
+  +extract_fields(item_id)
+  -build_prompt(item): str
+  -apply(item, result)
+}
+class EnrichmentResult <<pydantic>> {
+  +summary: str
+  +why_it_matters: str
+  +topics: list[TopicScore]
+  +is_ai_safety_relevant: bool
+}
+class TopicTaxonomy {
+  +as_prompt(): str
+  +validate(slugs)
+}
+EnrichmentService --> LLMClient
+EnrichmentService --> EmbeddingProvider
+EnrichmentService --> TopicTaxonomy
+EnrichmentService ..> EnrichmentResult
+
+class SearchService {
+  +search(q, filters, cursor): Page[ItemCard]
+  +related(item_id, k): list[ItemCard]
+  -fulltext(q, n)
+  -vector(q_emb, n)
+  -rrf(lists, k=60)
+}
+SearchService --> EmbeddingProvider
+
+class AskService {
+  +ask(question, user?): AsyncIterator[AskEvent]
+  -retrieve(question): list[Item]
+  -to_documents(items): list[DocumentBlock]
+  -map_citations(citations): list[ItemRef]
+  -log(query, answer, cited)
+}
+AskService --> SearchService
+AskService --> LLMClient
+class AskEvent <<union>> {
+  token | citation | done | error
+}
+AskService ..> AskEvent
+@enduml

@@ -1,0 +1,42 @@
+@startuml submission-moderation
+title Community submission → AI pre-fill → moderation
+skinparam shadowing false
+autonumber
+
+actor Member
+participant "Web\n/submit" as Web
+participant "API" as API
+participant "SafeFetcher\n(SSRF guard)" as F
+participant "EnrichmentService" as E
+participant "Claude API" as Claude
+database "PostgreSQL" as DB
+actor Moderator
+
+Member -> Web : paste URL, choose type (event/opportunity/resource)
+Web -> API : POST /submissions/prefill {url, item_type}
+API -> F : fetch(url) [public IPs only, ≤2 MB, ≤10 s]
+F --> API : cleaned text
+API -> E : extract_fields(text, item_type)
+E -> Claude : structured output (title, dates, location,\nremote, eligibility, summary, topics)
+Claude --> E : JSON
+E --> API : draft fields
+API --> Web : 200 draft (labelled "AI-suggested")
+Member -> Web : review / correct, submit
+Web -> API : POST /submissions {fields}
+API -> DB : duplicate check (canonical_url)
+alt duplicate
+  API --> Web : 409 {existing_item}
+else
+  API -> DB : INSERT items(status=pending) + subtype\nINSERT submissions(status=pending)
+  API --> Web : 201
+end
+
+Moderator -> Web : open /admin/queue
+Web -> API : GET /moderation/submissions?status=pending
+Moderator -> Web : edit & approve (or reject with note)
+Web -> API : POST /moderation/submissions/{id}/approve
+API -> DB : BEGIN\nUPDATE items.status=published\nUPDATE submissions(status=approved, reviewer)\nINSERT audit_logs\nINSERT notifications(submitter)\nCOMMIT
+API -> E : enqueue embed(item)
+API --> Web : 200
+Member <- API : notification "Your submission is live"
+@enduml

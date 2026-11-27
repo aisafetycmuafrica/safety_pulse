@@ -1,0 +1,54 @@
+@startuml deployment
+!pragma layout smetana
+title SafetyPulse v2 — Deployment (production)
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+
+node "Vercel (Edge + Serverless)" as vercel {
+  artifact "web (Next.js)" as web
+}
+
+cloud "Container host (Railway / Fly / Render)" as host {
+  node "api ×2" as api {
+    artifact "uvicorn app.main:app" as apiapp
+  }
+  node "worker ×1..n" as worker {
+    artifact "celery -A app.worker worker\n(queues: ingest, enrich, notify)" as workerapp
+  }
+  node "beat ×1" as beat {
+    artifact "celery -A app.worker beat" as beatapp
+  }
+  database "PostgreSQL 16\n(pgvector, pg_trgm)\nmanaged, daily backups, PITR" as pg
+  database "Redis 7\n(managed)" as redis
+}
+
+cloud "SaaS" {
+  node "Anthropic API" as anth
+  node "Email (Resend/SES)" as mail
+  node "Sentry" as sentry
+  node "Grafana Cloud\n(Prometheus, Loki)" as grafana
+}
+
+node "GitHub" as gh {
+  artifact "Actions: lint → test → build → e2e → deploy" as ci
+  artifact "GHCR images" as ghcr
+}
+
+web --> apiapp : HTTPS /api/v1
+apiapp --> pg
+apiapp --> redis
+workerapp --> pg
+workerapp --> redis
+beatapp --> redis
+workerapp --> anth
+apiapp --> anth
+workerapp --> mail
+apiapp ..> sentry
+workerapp ..> sentry
+web ..> sentry
+apiapp ..> grafana : /metrics, logs
+workerapp ..> grafana
+ci --> ghcr
+ghcr --> host : deploy on release tag
+ci --> vercel : deploy
+@enduml

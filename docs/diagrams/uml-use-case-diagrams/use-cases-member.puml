@@ -1,0 +1,53 @@
+@startuml use-cases-member
+!pragma layout smetana
+left to right direction
+title Member use cases — personalisation & learning
+skinparam shadowing false
+
+actor Member
+actor "Email provider" as Mail <<external>>
+
+rectangle "SafetyPulse" {
+  usecase "Sign in" as Login
+  usecase "Magic link" as Magic
+  usecase "OAuth (Google/GitHub)" as OAuth
+  usecase "Complete onboarding" as Onb
+  usecase "View 'For you' feed" as ForYou
+  usecase "Follow topic" as FT
+  usecase "Follow organization" as FO
+  usecase "Bookmark item" as BM
+  usecase "Add note to bookmark" as Note
+  usecase "Set deadline reminder" as Rem
+  usecase "Create collection" as Coll
+  usecase "Share collection publicly" as Share
+  usecase "Filter 'Open to me' opportunities" as Open
+  usecase "Export personal calendar (iCal)" as Ical
+  usecase "Configure digest" as Dig
+  usecase "Receive weekly digest" as RecDig
+  usecase "Start learning path" as LP
+  usecase "Complete step" as Step
+  usecase "Export my data / delete account" as GDPR
+}
+
+Member --> Login
+Login <|-- Magic
+Login <|-- OAuth
+Member --> Onb
+Member --> ForYou
+Member --> FT
+Member --> FO
+Member --> BM
+BM <.. Note : <<extend>>
+BM <.. Rem : <<extend>>\n[event or opportunity]
+Member --> Coll
+Coll <.. Share : <<extend>>
+Member --> Open
+Member --> Ical
+Member --> Dig
+RecDig --> Mail
+Member --> LP
+LP ..> Step : <<include>>
+Member --> GDPR
+Onb ..> FT : <<include>>
+Onb ..> Dig : <<include>>
+@enduml

@@ -1,0 +1,48 @@
+@startuml auth-login
+title Sign-in: magic link and OAuth, session refresh
+skinparam shadowing false
+autonumber
+
+actor User
+participant "Web" as Web
+participant "API /auth" as API
+database "PostgreSQL" as DB
+participant "Mailer" as Mail
+participant "Google/GitHub" as IdP
+
+== Magic link ==
+User -> Web : enter email
+Web -> API : POST /auth/magic-link {email}
+API -> DB : INSERT magic_link_tokens(hash(token), exp=+15m)
+API -> Mail : send link https://app/verify?token=…
+API --> Web : 202 (same response whether or not account exists)
+User -> Web : clicks link
+Web -> API : POST /auth/magic-link/verify {token}
+API -> DB : find token by hash, check unused & unexpired; mark used
+API -> DB : upsert user by email; INSERT sessions(hash(refresh))
+API --> Web : 200 + Set-Cookie: sp_access (15m), sp_refresh (30d), csrf
+Web --> User : redirect (/onboarding if new, else /feed)
+
+== OAuth ==
+User -> Web : "Continue with GitHub"
+Web -> API : GET /auth/oauth/github/authorize
+API --> Web : 302 to IdP (state, PKCE) + state cookie
+Web -> IdP : authorize
+IdP --> Web : 302 /auth/oauth/github/callback?code&state
+Web -> API : callback
+API -> IdP : exchange code (+PKCE verifier)
+IdP --> API : id/email/profile
+API -> DB : find oauth_account or link by verified email / create user
+API --> Web : 302 to app + session cookies
+
+== Refresh ==
+Web -> API : any request → 401 token_expired
+Web -> API : POST /auth/refresh (sp_refresh cookie)
+API -> DB : find session by hash; not revoked/expired
+API -> DB : rotate: revoke old, INSERT new session
+API --> Web : new cookies
+alt refresh token reuse detected
+  API -> DB : revoke all sessions of user
+  API --> Web : 401 → sign in again
+end
+@enduml

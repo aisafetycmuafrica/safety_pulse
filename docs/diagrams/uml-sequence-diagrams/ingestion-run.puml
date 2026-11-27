@@ -1,0 +1,62 @@
+@startuml ingestion-run
+title Scheduled ingestion run for one source
+skinparam shadowing false
+autonumber
+
+participant "Celery Beat" as Beat
+queue "Redis" as Q
+participant "Worker\n(ingest queue)" as W
+participant "IngestionService" as IS
+participant "SourceConnector" as C
+participant "External source" as Ext
+participant "Normalizer /\nRelevanceFilter" as N
+participant "Deduplicator" as D
+database "PostgreSQL" as DB
+participant "EnrichmentService" as E
+
+Beat -> Q : ingest.run_source(source_id) [cron due]
+Q -> W : deliver task
+W -> IS : run(source_id, triggered_by=None)
+IS -> DB : SELECT source; acquire advisory lock(source_id)
+alt lock already held
+  IS --> W : skip (run in progress)
+end
+IS -> DB : INSERT ingestion_runs(status=running)
+IS -> C : fetch(source, since=last_success_at)
+loop pages (rate-limited, retries w/ backoff)
+  C -> Ext : GET feed/API page
+  Ext --> C : 200 payload
+  C --> IS : RawItem*
+end
+loop each RawItem
+  IS -> N : normalize(raw) → ItemDraft
+  IS -> N : is_relevant(draft)?
+  alt not relevant
+    IS -> IS : skipped += 1
+  else relevant
+    IS -> D : find_existing(draft)
+    D -> DB : by external_id / canonical_url / similarity
+    alt new
+      IS -> DB : INSERT items + subtype (status=published | pending*)
+      IS -> IS : new_ids.append(id)
+    else existing & changed
+      IS -> DB : UPDATE mutable fields (deadline, citations…)
+    end
+  end
+end
+IS -> DB : UPDATE ingestion_runs(status=succeeded, counts)\nUPDATE sources(last_success_at, consecutive_failures=0)
+IS -> E : enqueue(new_ids)
+E -> Q : enrich.batch(new_ids)
+
+== Failure path ==
+C -[#red]x Ext : timeout / 5xx after retries
+IS -> DB : UPDATE ingestion_runs(status=failed, errors)\nsources.consecutive_failures += 1
+opt consecutive_failures ≥ 3
+  IS -> Q : notify.admins(source_failing)
+end
+
+note over IS
+ * Sources with trust_level=low create items
+   with status=pending (moderation queue).
+end note
+@enduml

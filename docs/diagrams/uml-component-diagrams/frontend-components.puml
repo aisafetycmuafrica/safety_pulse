@@ -1,0 +1,62 @@
+@startuml frontend-components
+!pragma layout smetana
+title Frontend components (apps/web)
+skinparam shadowing false
+skinparam componentStyle rectangle
+
+package "Route groups (App Router)" {
+  [(public)\n/ · /papers · /news · /policy · /events · /opportunities\n/orgs · /topics · /search · /ask · /paths · /c/:slug] as pub
+  [(app)  — requires session\n/feed · /saved · /collections · /calendar\n/submit · /settings · /notifications] as app
+  [(admin) — moderator/admin\n/admin/queue · /reports · /sources · /runs\n/users · /topics · /paths · /costs] as adm
+  [(auth)\n/signin · /verify · /onboarding] as authr
+}
+
+package "Feature components" {
+  [ItemCard / ItemList / ItemDetail] as itemc
+  [FilterBar / Facets] as filt
+  [CommandSearch (⌘K)] as cmdk
+  [AskPanel (SSE stream + citations)] as askc
+  [CalendarView] as cal
+  [BookmarkButton / FollowButton] as bm
+  [SubmissionForm (URL-first)] as subf
+  [ModerationTable] as modt
+  [SourceEditor + RunLog] as srce
+  [PathStepper] as path
+}
+
+package "Design system (components/ui)" {
+  [shadcn/ui primitives\nButton · Card · Dialog · Tabs · Badge · Toast] as ui
+  [Tokens\ncolor · type · spacing · dark mode] as tokens
+}
+
+package "Data layer (lib)" {
+  [Generated API client\n(openapi-typescript + openapi-fetch)] as client
+  [TanStack Query hooks] as hooks
+  [Session context] as sess
+  [Analytics (Plausible)] as an
+}
+
+pub --> itemc
+pub --> filt
+pub --> cmdk
+pub --> askc
+pub --> path
+app --> bm
+app --> cal
+app --> subf
+adm --> modt
+adm --> srce
+itemc --> ui
+filt --> ui
+askc --> ui
+modt --> ui
+ui --> tokens
+itemc --> hooks
+bm --> hooks
+askc --> client
+hooks --> client
+app --> sess
+authr --> sess
+pub ..> client : Server Components\nfetch (cached)
+client --> [API /api/v1]
+@enduml

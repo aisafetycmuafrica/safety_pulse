@@ -1,0 +1,42 @@
+@startuml weekly-digest
+title Weekly digest and deadline reminders
+skinparam shadowing false
+autonumber
+
+participant "Celery Beat" as Beat
+participant "Worker\n(notify queue)" as W
+participant "DigestService" as DS
+database "PostgreSQL" as DB
+participant "Mailer" as Mail
+actor Member
+
+== Digest (hourly fan-out, respects user timezone & weekday) ==
+Beat -> W : digests.dispatch() every hour
+W -> DB : users where digest due now (local Mon 07:00)\nand no digest_deliveries for period
+loop each due user (chunks of 100 → digests.send_one)
+  W -> DS : build(user, period)
+  DS -> DB : items in followed topics/orgs, published in period,\nranked by relevance + popularity (max 12)
+  DS -> DB : bookmarked/followed deadlines in next 14 days
+  alt nothing to send
+    DS -> DB : INSERT digest_deliveries(status=skipped)
+  else
+    DS -> Mail : send(template=weekly_digest, list-unsubscribe header)
+    Mail --> DS : message_id
+    DS -> DB : INSERT digest_deliveries(status=sent)
+    Mail -> Member : email
+  end
+end
+
+== Reminders (every 15 min) ==
+Beat -> W : reminders.dispatch()
+W -> DB : reminders where remind_at <= now and sent_at is null
+loop each reminder
+  W -> DB : item still published & deadline in future?
+  alt yes
+    W -> Mail : send(deadline_reminder) / create notification
+    W -> DB : UPDATE reminders.sent_at = now
+  else
+    W -> DB : UPDATE reminders.sent_at = now (skipped)
+  end
+end
+@enduml

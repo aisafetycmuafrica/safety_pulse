@@ -1,0 +1,84 @@
+@startuml backend-components
+!pragma layout smetana
+title Backend components (apps/api)
+skinparam shadowing false
+skinparam componentStyle rectangle
+
+package "API process (FastAPI)" {
+  [core\nconfig · db · security · errors · pagination · logging] as core
+  [auth] as auth
+  [users] as users
+  [items\npapers · news · policy · events · opportunities · resources] as items
+  [organizations] as orgs
+  [topics] as topics
+  [search] as search
+  [ask] as ask
+  [personal\nbookmarks · follows · collections · reminders] as personal
+  [notifications] as notif
+  [learning] as learning
+  [submissions] as subs
+  [moderation] as mod
+  [sources] as sources
+  [admin] as admin
+  [apikeys] as apikeys
+  [feeds\nRSS · iCal] as feeds
+}
+
+package "Worker process (Celery)" {
+  [ingestion\n+ connectors] as ingest
+  [enrichment] as enrich
+  [digests] as digests
+  [maintenance\narchive · link-check · trending] as maint
+}
+
+package "Adapters" {
+  [LLMClient (Anthropic)] as llm
+  [EmbeddingProvider] as emb
+  [Mailer] as mail
+  [OAuth (Authlib)] as oauth
+  [TaskQueue] as queue
+}
+
+database "PostgreSQL" as pg
+database "Redis" as redis
+
+auth --> users
+auth --> oauth
+auth --> mail
+items --> topics
+items --> orgs
+search --> items
+search --> emb
+ask --> search
+ask --> llm
+personal --> items
+personal --> notif
+learning --> items
+subs --> items
+subs --> enrich
+subs --> queue
+mod --> subs
+mod --> items
+mod --> notif
+sources --> queue
+admin --> sources
+admin --> users
+admin --> topics
+feeds --> items
+feeds --> personal
+apikeys --> users
+
+ingest --> sources
+ingest --> items
+ingest --> enrich
+enrich --> llm
+enrich --> emb
+enrich --> topics
+digests --> personal
+digests --> mail
+digests --> notif
+maint --> items
+
+core --> pg
+queue --> redis
+@enduml
