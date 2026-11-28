@@ -1,6 +1,6 @@
 @startuml frontend-components
 !pragma layout smetana
-title Frontend components (apps/web)
+title Frontend components (client/)
 skinparam shadowing false
 skinparam componentStyle rectangle
 

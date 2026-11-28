@@ -34,7 +34,7 @@ so the API stays fast, and makes sources data so they can be managed without dep
 
 ![Backend components](diagrams/uml-component-diagrams/backend-components.png)
 
-Layered, feature-oriented modules (`apps/api/app/<module>/`):
+Layered, feature-oriented modules (`server/app/<module>/`):
 
 ```
 router.py      FastAPI routes: validation, auth deps, HTTP concerns only
@@ -137,23 +137,25 @@ client from OpenAPI (`openapi-typescript`) so contract drift fails the build.
 CI (GitHub Actions): lint (ruff, mypy, eslint, tsc) → tests (pytest with Postgres service,
 vitest) → build images → Playwright smoke against compose → deploy.
 
-## 7. Repository layout (monorepo)
+## 7. Repository layout
+
+One repository, with the client and the server as separate top-level folders. Each has its own
+dependencies, tests and Dockerfile, and can be developed and deployed on its own.
 
 ```
 safety_pulse/
-├── apps/
-│   ├── api/                  # FastAPI + Celery (one Python package: app/)
-│   │   ├── app/<module>/     # see §3
-│   │   ├── app/sources/connectors/
-│   │   ├── migrations/       # Alembic
-│   │   ├── tests/            # unit, integration, connector fixtures
-│   │   └── pyproject.toml    # uv-managed
-│   └── web/                  # Next.js
-│       ├── src/app/(public)|(app)|(admin)/
-│       ├── src/components/   # ui/ (design system) + feature components
-│       ├── src/lib/api/      # generated client + query hooks
-│       └── tests/e2e/        # Playwright
-├── packages/                 # (optional) shared config
+├── client/                   # Next.js frontend
+│   ├── src/app/(public)|(app)|(admin)/
+│   ├── src/components/       # ui/ (design system) + feature components
+│   ├── src/lib/api/          # generated client + query hooks
+│   ├── tests/e2e/            # Playwright
+│   └── package.json
+├── server/                   # FastAPI + Celery backend (one Python package: app/)
+│   ├── app/<module>/         # see §3
+│   ├── app/sources/connectors/
+│   ├── migrations/           # Alembic
+│   ├── tests/                # unit, integration, connector fixtures
+│   └── pyproject.toml        # uv-managed
 ├── infra/                    # docker-compose, Dockerfiles, deploy config
 ├── docs/                     # you are here
 ├── .github/workflows/
@@ -171,4 +173,4 @@ safety_pulse/
 | ADR-05 | Sources as DB rows + connector types | Add sources without deploys; health per source | Hard-coded scraper modules (v1) |
 | ADR-06 | Passwordless auth (magic link + OAuth) | No password storage; easy for users | Email/password |
 | ADR-07 | Claude via official SDK behind `LLMClient` interface; local embeddings | Quality summaries + citations; embeddings at zero marginal cost | Hosted embeddings only |
-| ADR-08 | Monorepo | One PR can change API + client + docs | Separate repos |
+| ADR-08 | One repo, separate `client/` and `server/` folders | One PR can change API + client + docs; each side keeps its own tooling | Separate repos; `apps/` wrapper folder |

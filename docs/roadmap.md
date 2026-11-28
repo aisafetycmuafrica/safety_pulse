@@ -7,7 +7,7 @@ epic becomes a tracking issue and a label, and each milestone becomes a GitHub m
 
 | WS | Workstream | People | Owns |
 |----|------------|--------|------|
-| **PLAT** | Platform & DevOps | 1 | Monorepo, CI/CD, Docker, environments, observability, security baseline |
+| **PLAT** | Platform & DevOps | 1 | Repo layout (`client/`, `server/`, `infra/`), CI/CD, Docker, environments, observability, security baseline |
 | **API** | Backend core | 2 | Data model & migrations, auth, items/orgs/topics APIs, personal features, moderation, admin APIs |
 | **ING** | Ingestion & content | 1 | Connector framework, all connectors, dedupe, source seeding, taxonomy & learning-path content |
 | **AI** | AI, search & Ask | 1 | Enrichment, embeddings, hybrid search, Ask, LLM metering, eval set |
@@ -55,7 +55,7 @@ ID format: `<EPIC>-<n>`. "Req" points to [requirements.md](requirements.md). "De
 
 | ID | Title | Area | Size | P | Req | Deps | M | Sprint |
 |----|-------|------|------|---|-----|------|---|--------|
-| E1-1 | Scaffold monorepo (`apps/api`, `apps/web`, `infra/`, Makefile, editorconfig, CODEOWNERS) | infra | S | P0 | NFR-MAINT-01 | | M0 | S1 |
+| E1-1 | Scaffold repo layout (`client/`, `server/`, `infra/`, Makefile, editorconfig, CODEOWNERS) | infra | S | P0 | NFR-MAINT-01 | | M0 | S1 |
 | E1-2 | Docker Compose dev stack: api, worker, beat, postgres+pgvector, redis, mailpit, web | infra | M | P0 | | E1-1 | M0 | S1 |
 | E1-3 | GitHub Actions CI: ruff, mypy, pytest (Postgres service), eslint, tsc, vitest, build | infra | M | P0 | NFR-QUAL-01 | E1-1 | M0 | S1 |
 | E1-4 | Pre-commit hooks + contribution guide (branching, PR template, commit style, review rules) | docs | S | P1 | | E1-1 | M0 | S1 |
@@ -273,7 +273,7 @@ The longest chain of strictly sequential work (30 focused days). A slip on any o
 
 **E1-1** → **E2-1** → **E2-2** → **E2-3** → **E2-9** → **E9-2** → **E9-5** → **E9-7** → **E14-1** → **E14-9**
 
-i.e. monorepo → API skeleton → migration → content model → keyword search → hybrid search → Ask service → Ask UI → end-to-end tests → beta launch.
+i.e. repo layout → API skeleton → migration → content model → keyword search → hybrid search → Ask service → Ask UI → end-to-end tests → beta launch.
 
 **Capacity bottleneck:** the two backend (API) developers. Auth (E4) and personalisation (E5) run back to back on
 P3 from S2 to S5. Protect their time: no ad-hoc requests, and review their PRs first.

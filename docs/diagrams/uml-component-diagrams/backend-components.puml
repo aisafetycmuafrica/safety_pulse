@@ -1,6 +1,6 @@
 @startuml backend-components
 !pragma layout smetana
-title Backend components (apps/api)
+title Backend components (server/)
 skinparam shadowing false
 skinparam componentStyle rectangle
 

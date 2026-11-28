@@ -57,7 +57,7 @@ On mobile it becomes a bottom tab bar: **Home · Explore · Ask · Saved · Me**
 
 ## 4. Design system
 
-Built on **shadcn/ui** (Radix primitives + Tailwind). Tokens live in `apps/web/src/styles/tokens.css` as CSS variables, with light and dark values.
+Built on **shadcn/ui** (Radix primitives + Tailwind). Tokens live in `client/src/styles/tokens.css` as CSS variables, with light and dark values.
 
 ### 4.1 Colour
 

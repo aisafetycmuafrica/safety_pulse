@@ -3,7 +3,7 @@
 Base URL: `https://api.safetypulse.org/api/v1` (local: `http://localhost:8000/api/v1`).
 Interactive docs: `/api/v1/docs` (Swagger UI) · machine-readable: `/api/v1/openapi.json`.
 
-The web app uses exactly this API. The TypeScript client in `apps/web` is generated from
+The web app uses exactly this API. The TypeScript client in `client/` is generated from
 `openapi.json`, so **the OpenAPI spec produced by FastAPI is the contract**. This document is the
 human-readable design of that contract. Keep both in sync.
 

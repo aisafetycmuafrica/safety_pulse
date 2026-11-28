@@ -22,7 +22,7 @@ python3 docs/data-model/model.py   # writes erd.puml, data-model.xmi, data-dicti
 make diagrams                      # renders erd.png / erd.svg (see ../diagrams/README.md)
 ```
 
-The SQLAlchemy models and Alembic migrations in `apps/api` must match this model. When a PR
+The SQLAlchemy models and Alembic migrations in `server/` must match this model. When a PR
 changes the schema, it updates `model.py` in the same PR.
 
 ## Areas
