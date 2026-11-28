@@ -262,16 +262,17 @@ insert duplicate items. The advisory lock serializes them.
 
 ### PR description template
 
-This becomes `.github/pull_request_template.md` (issue E1-4).
+GitHub pre-fills every new PR from
+[`.github/pull_request_template.md`](../.github/pull_request_template.md). Fill in every
+section; delete a section only if it truly does not apply. Its sections:
 
-```markdown
-## What this PR does
-## Changes (Server / Client / Docs)
-## How to test
-## Not done / follow-ups
-## Related issues
-Closes #
-```
+- **What this PR does:** one or two sentences
+- **Changes:** files added or changed, and why
+- **Type of change:** feature, bug fix, documentation, refactor, CI / config
+- **How to test:** steps a reviewer can follow
+- **Checklist:** up to date with `main`, follows these standards, no debug code or
+  commented-out blocks, docs updated, tests added or updated
+- **Related issues:** `Closes #n`
 
 ### Branch protection on `main`
 
@@ -363,6 +364,6 @@ Closes #
 | Client formatting, line length | Prettier (`printWidth: 100`) | E1-3 |
 | Tests and 80% coverage | CI jobs for server and client | E1-3 |
 | Secrets not committed | `.gitignore`, gitleaks in pre-commit and CI | E1-4, E14-5 |
-| Commit and PR rules, PR template | pre-commit hooks, `.github/pull_request_template.md`, review | E1-4 |
+| Commit and PR rules, PR template | pre-commit hooks, `.github/pull_request_template.md` (in place), review | E1-4 |
 | Review and merge rules | Branch protection on `main` | E1-3 |
 | Code ownership | `CODEOWNERS` | E1-1 |
