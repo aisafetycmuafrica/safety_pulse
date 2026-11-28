@@ -58,6 +58,11 @@
 ### Community submission → moderation
 ![Submission moderation](uml-sequence-diagrams/submission-moderation.png)
 
+## Planning
+
+### 14-week execution plan
+![Roadmap Gantt](planning/roadmap-gantt.png)
+
 ## Data model
 
 ![ERD](../data-model/erd.png)

@@ -1,0 +1,67 @@
+@startgantt roadmap-gantt
+' GENERATED from the schedule in docs/roadmap.md §5. Regenerate when the plan changes.
+title SafetyPulse v2 — 14-week execution plan (7 two-week sprints)
+Project starts 2026-11-30
+saturday are closed
+sunday are closed
+2026-12-24 to 2027-01-01 are colored in #EDE3FB
+printscale weekly
+scale 1.4
+
+-- Sprints --
+[S1] starts 2026-11-30 and ends 2026-12-11
+[S1] is colored in #E6F4EA/#0E7C66
+[S2] starts 2026-12-14 and ends 2026-12-25
+[S2] is colored in #E6F4EA/#0E7C66
+[S3] starts 2026-12-28 and ends 2027-01-08
+[S3] is colored in #E6F4EA/#0E7C66
+[S4] starts 2027-01-11 and ends 2027-01-22
+[S4] is colored in #E6F4EA/#0E7C66
+[S5] starts 2027-01-25 and ends 2027-02-05
+[S5] is colored in #E6F4EA/#0E7C66
+[S6] starts 2027-02-08 and ends 2027-02-19
+[S6] is colored in #E6F4EA/#0E7C66
+[S7 launch + buffer] starts 2027-02-22 and ends 2027-03-05
+[S7 launch + buffer] is colored in #FEF7E0/#CA8A04
+-- Epics --
+[E1 Platform foundations (PLAT)] starts 2026-11-30 and ends 2027-01-14
+[E1 Platform foundations (PLAT)] is colored in #DCEEFB/#2563EB
+[E2 Data model & API core (API)] starts 2026-12-01 and ends 2027-02-12
+[E2 Data model & API core (API)] is colored in #F8D7DA/#C2410C
+[E3 Ingestion framework & connectors (ING)] starts 2026-12-10 and ends 2027-02-08
+[E3 Ingestion framework & connectors (ING)] is colored in #DCEEFB/#2563EB
+[E4 Authentication & accounts (API + WEB)] starts 2026-12-10 and ends 2027-01-27
+[E4 Authentication & accounts (API + WEB)] is colored in #DCEEFB/#2563EB
+[E5 Personalisation (API + WEB)] starts 2027-01-07 and ends 2027-02-03
+[E5 Personalisation (API + WEB)] is colored in #DCEEFB/#2563EB
+[E6 Web foundation & public pages (WEB)] starts 2026-12-01 and ends 2027-01-13
+[E6 Web foundation & public pages (WEB)] is colored in #DCEEFB/#2563EB
+[E7 Notifications: email, digests, calendar (API + worker)] starts 2027-01-04 and ends 2027-02-11
+[E7 Notifications: email, digests, calendar (API + worker)] is colored in #DCEEFB/#2563EB
+[E8 AI enrichment (AI)] starts 2026-12-14 and ends 2027-02-04
+[E8 AI enrichment (AI)] is colored in #DCEEFB/#2563EB
+[E9 Semantic search & Ask (AI + WEB)] starts 2026-12-17 and ends 2027-02-10
+[E9 Semantic search & Ask (AI + WEB)] is colored in #F8D7DA/#C2410C
+[E10 Admin console (API + WEB)] starts 2027-01-01 and ends 2027-02-16
+[E10 Admin console (API + WEB)] is colored in #DCEEFB/#2563EB
+[E11 Community submissions & moderation (API + WEB)] starts 2027-01-29 and ends 2027-02-18
+[E11 Community submissions & moderation (API + WEB)] is colored in #DCEEFB/#2563EB
+[E12 Learning paths (API + WEB + content)] starts 2027-02-04 and ends 2027-02-17
+[E12 Learning paths (API + WEB + content)] is colored in #DCEEFB/#2563EB
+[E13 Public API & feeds (API)] starts 2027-02-05 and ends 2027-02-11
+[E13 Public API & feeds (API)] is colored in #DCEEFB/#2563EB
+[E14 Quality, security & launch (ALL)] starts 2026-12-22 and ends 2027-02-26
+[E14 Quality, security & launch (ALL)] is colored in #F8D7DA/#C2410C
+-- Milestones --
+[M0 · Foundations] happens 2026-12-11
+[M1 · Discovery (v1 parity+)] happens 2027-01-22
+[M2 · Accounts & personalisation] happens 2027-02-05
+[M3 · Intelligence] happens 2027-02-05
+[M4 · Community & learning] happens 2027-02-19
+[M5 · Launch] happens 2027-03-05
+
+legend
+Red: epics on the critical path (E2 → E9 → E14)
+Purple band: holidays 24 Dec – 1 Jan
+endlegend
+@endgantt

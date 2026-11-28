@@ -10,6 +10,7 @@ next to each one. The gallery with every image is in [DIAGRAMS.md](DIAGRAMS.md).
 | [uml-class-diagrams/](uml-class-diagrams/) | Domain model, ingestion connector framework, AI/search/Ask services |
 | [uml-component-diagrams/](uml-component-diagrams/) | Backend modules & adapters, frontend routes/components/data layer |
 | [uml-sequence-diagrams/](uml-sequence-diagrams/) | Ingestion run, search & Ask (RAG), sign-in, digest & reminders, submission → moderation |
+| [planning/](planning/) | Roadmap Gantt chart: sprints, epics, milestones (generated from the schedule in `roadmap.md` §5) |
 | [../data-model/](../data-model/README.md) | ERD (generated from `model.py`) |
 
 ## Rendering

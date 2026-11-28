@@ -17,7 +17,7 @@ follow these docs; when the design changes, update the doc in the same PR.
 | [data-model/](data-model/README.md) | ERD (PlantUML + PNG), XMI model, table-by-table data dictionary |
 | [diagrams/](diagrams/README.md) | UML: use-case, class, component, sequence + architecture (C4-style) diagrams |
 | [frontend-design/](frontend-design/DESIGN.md) | Information architecture, page specs, design system, interactive preview |
-| [roadmap.md](roadmap.md) | Milestones, epics, team workstreams — the source for GitHub issues |
+| [roadmap.md](roadmap.md) | Milestones, epics, issues, and the sprint-by-sprint execution plan (who does what, in which order) |
 | [screenshots/](screenshots/) | Rendered screenshots of the design preview (and later, the real app) |
 
 ## Where v2 comes from

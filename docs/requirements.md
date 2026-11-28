@@ -171,7 +171,7 @@ Priority: **M** = must (launch), **S** = should, **C** = could (post-launch).
 
 ## 6. Assumptions & open questions
 
-- Team of **7** for ~**12 weeks** to public beta (see [roadmap.md](roadmap.md)).
+- Team of **7** for **14 weeks** (7 two-week sprints) to public beta, 30 Nov 2026 – 5 Mar 2027 (see [roadmap.md](roadmap.md)).
 - LLM provider: Anthropic Claude via the official `anthropic` Python SDK, behind a provider interface.
 - Embeddings: open-source model run locally in the worker by default (no per-call cost), provider-swappable.
 - Hosting: Vercel (web) + a container host (Railway/Fly/Render) for API, worker, Postgres, Redis — final pick in M0.
