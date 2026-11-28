@@ -1,0 +1,90 @@
+# Author: Godwill Nkwain <gnyong@andrew.cmu.edu>
+name: Frontend
+
+on:
+  # Every pull request, with no path filter: a required check that a path filter
+  # skips stays "pending" and would block PRs that do not touch client/.
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - "client/**"
+      - ".github/workflows/frontend.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend-checks:
+    # Keep this name stable: branch protection refers to it as a required check.
+    name: Frontend lint and tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+        with:
+          # A pull request is checked out as a merge commit whose first parent is the
+          # base branch, so two commits are enough to see what it changes.
+          fetch-depth: 2
+
+      # Skip the checks (but still pass) when a pull request does not touch client/
+      # or this file (E1-3, issue #17). Pushes to main always run them: Deploy waits for
+      # this workflow to succeed on main. Until client/ exists (E1-1), the checks are
+      # skipped so CI stays green.
+      - name: Check whether the client changed
+        id: changes
+        working-directory: .
+        run: |
+          if [ ! -d client ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "client/ does not exist yet; frontend checks skipped." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # --no-renames lists both paths of a moved file, so moving a file out of
+          # client/ still counts as a client change.
+          changed="$(git diff --name-only --no-renames HEAD^1 HEAD)"
+          if grep -qE '^(client/|\.github/workflows/frontend\.yml$)' <<< "$changed"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No changes under client/; frontend checks skipped." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Install Node 22
+        if: steps.changes.outputs.run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install dependencies
+        if: steps.changes.outputs.run == 'true'
+        run: npm ci
+
+      - name: Lint
+        if: steps.changes.outputs.run == 'true'
+        run: npm run lint
+
+      - name: Type-check
+        if: steps.changes.outputs.run == 'true'
+        run: npm run typecheck
+
+      - name: Run tests
+        if: steps.changes.outputs.run == 'true'
+        run: npm test
+
+      - name: Build
+        if: steps.changes.outputs.run == 'true'
+        run: npm run build

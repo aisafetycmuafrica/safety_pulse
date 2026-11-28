@@ -6,7 +6,7 @@ tool config, AI instruction, and PR checklist item traces back to a rule defined
 | | |
 |---|---|
 | **Frontend** | Next.js 14 (App Router) + React 18 + TypeScript 5 + Tailwind CSS + shadcn/ui, in `client/` |
-| **Backend** | Python 3.12 + FastAPI + SQLAlchemy 2 (async) + Pydantic v2 + Celery, in `server/` |
+| **Backend** | Python 3.13 + FastAPI + SQLAlchemy 2 (async) + Pydantic v2 + Celery, in `server/` |
 | **Database** | PostgreSQL 16 with pgvector, migrations with Alembic; Redis for queues and cache |
 | **Hosting** | Vercel (client) + a container host for the server, worker and databases (final pick in M0) |
 | **Team** | 7 people, see the table below. Maintainer: @godsakani |
@@ -55,7 +55,7 @@ because Next.js requires the directive at the top.
 
 ## General Rules (Frontend and Backend)
 
-- **Language versions:** Python 3.12, TypeScript 5, ES2022 target
+- **Language versions:** Python 3.13, Node 22, TypeScript 5, ES2022 target
 - **Max line length:** 88 characters (server, ruff) / 100 characters (client, Prettier)
 - **No commented-out code** in the repo: delete it, git history keeps it
 - **No debug statements:** no `print()` (Python) or `console.log()` (TypeScript) in

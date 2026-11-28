@@ -1,0 +1,86 @@
+# Author: Jok Akech Atem Mabior <jmabior@andrew.cmu.edu>
+name: Backend
+
+on:
+  # Every pull request, with no path filter: a required check that a path filter
+  # skips stays "pending" and would block PRs that do not touch server/.
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - "server/**"
+      - ".github/workflows/backend.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-checks:
+    # Keep this name stable: branch protection refers to it as a required check.
+    name: Backend lint and tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+        with:
+          # A pull request is checked out as a merge commit whose first parent is the
+          # base branch, so two commits are enough to see what it changes.
+          fetch-depth: 2
+
+      # Skip the checks (but still pass) when a pull request does not touch server/
+      # or this file (E1-3, issue #17). Pushes to main always run them: Deploy waits for
+      # this workflow to succeed on main. Until server/ exists (E1-1), the checks are
+      # skipped so CI stays green.
+      - name: Check whether the server changed
+        id: changes
+        working-directory: .
+        run: |
+          if [ ! -d server ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "server/ does not exist yet; backend checks skipped." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # --no-renames lists both paths of a moved file, so moving a file out of
+          # server/ still counts as a server change.
+          changed="$(git diff --name-only --no-renames HEAD^1 HEAD)"
+          if grep -qE '^(server/|\.github/workflows/backend\.yml$)' <<< "$changed"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No changes under server/; backend checks skipped." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Install uv and Python 3.13
+        if: steps.changes.outputs.run == 'true'
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: server/uv.lock
+
+      - name: Install dependencies
+        if: steps.changes.outputs.run == 'true'
+        run: uv sync --frozen
+
+      - name: Lint
+        if: steps.changes.outputs.run == 'true'
+        run: uv run ruff check .
+
+      - name: Check formatting
+        if: steps.changes.outputs.run == 'true'
+        run: uv run ruff format --check .
+
+      - name: Run tests
+        if: steps.changes.outputs.run == 'true'
+        run: uv run pytest -q

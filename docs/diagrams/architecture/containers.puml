@@ -9,7 +9,7 @@ Person_Ext(apiconsumer, "API consumer")
 
 System_Boundary(sp, "SafetyPulse") {
   Container(web, "Web app", "Next.js 14, TypeScript, Tailwind, shadcn/ui", "SSR public pages, signed-in app, admin console")
-  Container(api, "API", "Python 3.12, FastAPI, SQLAlchemy 2, Pydantic v2", "REST /api/v1, auth, RBAC, search, Ask (SSE), RSS/iCal feeds")
+  Container(api, "API", "Python 3.13, FastAPI, SQLAlchemy 2, Pydantic v2", "REST /api/v1, auth, RBAC, search, Ask (SSE), RSS/iCal feeds")
   Container(worker, "Worker", "Celery 5", "Ingestion, enrichment (LLM + embeddings), dedupe, digests, reminders, link checks")
   Container(beat, "Scheduler", "Celery Beat", "Fires source schedules and periodic jobs")
   ContainerDb(db, "Database", "PostgreSQL 16 + pgvector + pg_trgm", "Items, users, sources, search vectors, embeddings")

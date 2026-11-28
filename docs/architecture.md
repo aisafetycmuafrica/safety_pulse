@@ -19,7 +19,7 @@ consumers). It depends on an **LLM provider** (Anthropic Claude) for enrichment 
 | Container | Tech | Responsibility |
 |-----------|------|----------------|
 | **Web** | Next.js 14 (App Router), TypeScript, Tailwind, shadcn/ui, TanStack Query | Server-rendered public pages (SEO, share links), authenticated app UI, admin console. Talks only to the API. |
-| **API** | Python 3.12, FastAPI, SQLAlchemy 2 (async), Pydantic v2, Alembic | REST `/api/v1`, auth/session, RBAC, search, Ask, feeds (iCal/RSS), enqueues background jobs. Stateless; scale horizontally. |
+| **API** | Python 3.13, FastAPI, SQLAlchemy 2 (async), Pydantic v2, Alembic | REST `/api/v1`, auth/session, RBAC, search, Ask, feeds (iCal/RSS), enqueues background jobs. Stateless; scale horizontally. |
 | **Worker** | Celery 5 (same codebase as API) | Ingestion runs, enrichment (summaries, tags, embeddings), dedupe, digests, reminders, link checks. |
 | **Scheduler** | Celery Beat | Fires per-source schedules (from DB) and periodic jobs (digests, reminders, archive). |
 | **PostgreSQL 16** | + `pgvector`, `pg_trgm`, full-text `tsvector` | System of record, full-text + vector search. |
