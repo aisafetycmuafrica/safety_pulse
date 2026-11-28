@@ -44,7 +44,7 @@ On mobile it becomes a bottom tab bar: **Home · Explore · Ask · Saved · Me**
 | **Item detail** | Decide whether to click through/apply | Title, org, key date badge, ✦ AI summary + why it matters, original description (collapsible), topics, actions (Bookmark, Remind me, Add to calendar, Share, Report), related items | Archived/expired banner |
 | **Opportunities** | Find something to apply to | Quick filters: *Open to me*, *Africa-friendly*, *Remote*, *Fellowships*, *Closing in 14 days*; deadline badges | Signed-out "Open to me" → sign-in prompt |
 | **Events calendar** | Plan the month | Month/agenda toggle, deadline vs event colour, subscribe (iCal) | |
-| **Ask** | Get a sourced answer | Question box with examples, streaming answer with [n] citation chips, sources list, 👍/👎, disclaimer | Rate-limited, "not enough sources", AI unavailable |
+| **Ask** | Get a sourced answer | Question box with examples, streaming answer with [n] citation chips, sources list, Helpful / Not helpful rating, disclaimer | Rate-limited, "not enough sources", AI unavailable |
 | **Search / ⌘K** | Find anything | Command palette with grouped suggestions; full results page with facets and highlighted matches | |
 | **Org / Topic pages** | Context | Header, follow button, tabs (Latest, Opportunities, Events, Paths) | |
 | **Learning path** | Learn step by step | Stepper with progress, each step = resource card + "Mark done" | |

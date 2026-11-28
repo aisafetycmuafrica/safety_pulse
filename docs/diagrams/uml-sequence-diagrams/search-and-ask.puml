@@ -51,6 +51,6 @@ else
   API -> DB : INSERT qa_queries(question, answer, cited, retrieved)
   API --> Web : event: done {qa_id}
 end
-User -> Web : 👍 / 👎
+User -> Web : rates the answer (helpful / not helpful)
 Web -> API : POST /ask/{qa_id}/rating
 @enduml

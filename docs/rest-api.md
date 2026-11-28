@@ -25,7 +25,7 @@ human-readable design of that contract. Keep both in sync.
 | API consumers | `Authorization: Bearer sp_live_<prefix>_<secret>` (personal API key, read-only scopes). |
 | Anonymous | Allowed on public `GET` endpoints, Ask (stricter limit) and feeds. |
 
-Roles: `member` < `moderator` < `admin`. Each endpoint lists the minimum: 🌐 public, 👤 member, 🛡 moderator, 🔑 admin.
+Roles: `member` < `moderator` < `admin`. Each endpoint lists the minimum access it needs: `public` (no sign-in), `member`, `moderator` or `admin`.
 
 ### 1.3 Pagination (cursor)
 
@@ -143,38 +143,38 @@ non-breaking. Clients must ignore unknown fields. Deprecations get a `Deprecatio
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| POST | `/auth/magic-link` | 🌐 | Body `{email, redirect_to?}` → **202** always (no account enumeration). |
-| POST | `/auth/magic-link/verify` | 🌐 | Body `{token}` → 200 `{user, is_new}` + session cookies. |
-| GET | `/auth/oauth/{provider}/authorize` | 🌐 | `provider` = `google`\|`github` → 302 to IdP (state + PKCE). |
-| GET | `/auth/oauth/{provider}/callback` | 🌐 | IdP redirect → 302 to web app with cookies set. |
+| POST | `/auth/magic-link` | `public` | Body `{email, redirect_to?}` → **202** always (no account enumeration). |
+| POST | `/auth/magic-link/verify` | `public` | Body `{token}` → 200 `{user, is_new}` + session cookies. |
+| GET | `/auth/oauth/{provider}/authorize` | `public` | `provider` = `google`\|`github` → 302 to IdP (state + PKCE). |
+| GET | `/auth/oauth/{provider}/callback` | `public` | IdP redirect → 302 to web app with cookies set. |
 | POST | `/auth/refresh` | cookie | Rotates refresh token → 204 + new cookies. Reuse revokes all sessions. |
-| POST | `/auth/logout` | 👤 | Revokes current session → 204. |
-| GET | `/auth/sessions` | 👤 | List active sessions (device, last used). |
-| DELETE | `/auth/sessions/{id}` | 👤 | Revoke a session. |
+| POST | `/auth/logout` | `member` | Revokes current session → 204. |
+| GET | `/auth/sessions` | `member` | List active sessions (device, last used). |
+| DELETE | `/auth/sessions/{id}` | `member` | Revoke a session. |
 
 ### 3.2 Me (profile, preferences, data)
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/me` | 👤 | Current user + preferences. |
-| PATCH | `/me` | 👤 | Update `display_name, bio, country_code, career_stage, timezone, avatar_url`. |
-| PATCH | `/me/preferences` | 👤 | `digest_frequency, digest_weekday, email_reminders, email_notifications, regions[], low_bandwidth`. |
-| POST | `/me/onboarding` | 👤 | One call to save onboarding: `{topics[], organizations[], country_code, career_stage, digest_frequency}`. |
-| POST | `/me/export` | 👤 | Starts data export → 202. Emails a download link. |
-| DELETE | `/me` | 👤 | Delete account (body `{confirm: "DELETE"}`) → 204. |
-| POST | `/me/calendar-token` | 👤 | (Re)generate personal iCal URL → `{url}`. |
+| GET | `/me` | `member` | Current user + preferences. |
+| PATCH | `/me` | `member` | Update `display_name, bio, country_code, career_stage, timezone, avatar_url`. |
+| PATCH | `/me/preferences` | `member` | `digest_frequency, digest_weekday, email_reminders, email_notifications, regions[], low_bandwidth`. |
+| POST | `/me/onboarding` | `member` | One call to save onboarding: `{topics[], organizations[], country_code, career_stage, digest_frequency}`. |
+| POST | `/me/export` | `member` | Starts data export → 202. Emails a download link. |
+| DELETE | `/me` | `member` | Delete account (body `{confirm: "DELETE"}`) → 204. |
+| POST | `/me/calendar-token` | `member` | (Re)generate personal iCal URL → `{url}`. |
 
 ### 3.3 Items (all content types)
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/items` | 🌐 | Mixed feed. Query: `type[]`, `topic[]`, `organization[]`, `region[]`, `from`, `to`, `sort` (`-published_at`\|`-popularity`), `limit`, `cursor`. |
-| GET | `/items/{id}` | 🌐 | ItemDetail by id. |
-| GET | `/items/by-slug/{item_type}/{slug}` | 🌐 | ItemDetail by slug (used by web pages). |
-| GET | `/items/{id}/related` | 🌐 | Vector neighbours, `limit` ≤ 20. |
-| POST | `/items/{id}/interactions` | 🌐 | `{interaction: "click_out"\|"share"}` → 204 (anonymous allowed, de-duplicated). |
-| POST | `/items/{id}/reports` | 👤 | `{reason, details?}` → 201. |
-| GET | `/trending` | 🌐 | Top items this week by popularity; `type[]`, `limit`. |
+| GET | `/items` | `public` | Mixed feed. Query: `type[]`, `topic[]`, `organization[]`, `region[]`, `from`, `to`, `sort` (`-published_at`\|`-popularity`), `limit`, `cursor`. |
+| GET | `/items/{id}` | `public` | ItemDetail by id. |
+| GET | `/items/by-slug/{item_type}/{slug}` | `public` | ItemDetail by slug (used by web pages). |
+| GET | `/items/{id}/related` | `public` | Vector neighbours, `limit` ≤ 20. |
+| POST | `/items/{id}/interactions` | `public` | `{interaction: "click_out"\|"share"}` → 204 (anonymous allowed, de-duplicated). |
+| POST | `/items/{id}/reports` | `member` | `{reason, details?}` → 201. |
+| GET | `/trending` | `public` | Top items this week by popularity; `type[]`, `limit`. |
 
 Type-specific list endpoints (same response shape as `/items`, plus extra filters):
 
@@ -184,7 +184,7 @@ Type-specific list endpoints (same response shape as `/items`, plus extra filter
 | GET `/news` | `category[]`, `publisher` | `-published_at` |
 | GET `/policy` | `region[]`, `jurisdiction`, `instrument_type[]`, `policy_status[]` | `-published_at`, `-effective_date` |
 | GET `/events` | `event_type[]`, `is_virtual`, `country`, `upcoming=true` (default), `deadline_from/to` | `starts_at`, `submission_deadline` |
-| GET `/opportunities` | `opportunity_type[]`, `remote_policy[]`, `eligible_region[]`, `open_to_me=true` (👤, uses profile), `africa_friendly=true`, `career_stage[]`, `include_rolling=true`, `include_expired=false` | `deadline_at`, `-published_at` |
+| GET `/opportunities` | `opportunity_type[]`, `remote_policy[]`, `eligible_region[]`, `open_to_me=true` (`member`, uses profile), `africa_friendly=true`, `career_stage[]`, `include_rolling=true`, `include_expired=false` | `deadline_at`, `-published_at` |
 | GET `/resources` | `resource_format[]`, `level[]`, `is_free` | `-popularity`, `-published_at` |
 
 `africa_friendly=true` ≡ `remote_policy ∈ {remote}` with `eligible_regions` empty or containing `africa`, **or** location/country in Africa.
@@ -193,23 +193,23 @@ Type-specific list endpoints (same response shape as `/items`, plus extra filter
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/organizations` | 🌐 | `org_type[]`, `country`, `q`, `has_open_opportunities`, `limit`, `cursor`. |
-| GET | `/organizations/{id_or_slug}` | 🌐 | Organization detail. |
-| GET | `/organizations/{id_or_slug}/items` | 🌐 | That org's items; same filters as `/items`. |
-| GET | `/organizations/map` | 🌐 | `[{slug, name, org_type, latitude, longitude}]` for the map. |
-| GET | `/topics` | 🌐 | Full taxonomy tree. |
-| GET | `/topics/{slug}` | 🌐 | Topic detail + top orgs + learning paths. |
-| GET | `/topics/{slug}/items` | 🌐 | Items in topic (includes child topics). |
+| GET | `/organizations` | `public` | `org_type[]`, `country`, `q`, `has_open_opportunities`, `limit`, `cursor`. |
+| GET | `/organizations/{id_or_slug}` | `public` | Organization detail. |
+| GET | `/organizations/{id_or_slug}/items` | `public` | That org's items; same filters as `/items`. |
+| GET | `/organizations/map` | `public` | `[{slug, name, org_type, latitude, longitude}]` for the map. |
+| GET | `/topics` | `public` | Full taxonomy tree. |
+| GET | `/topics/{slug}` | `public` | Topic detail + top orgs + learning paths. |
+| GET | `/topics/{slug}/items` | `public` | Items in topic (includes child topics). |
 
 ### 3.5 Search & Ask
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/search` | 🌐 | `q` (required, 2–200 chars), `type[]`, `topic[]`, `from`, `to`, `mode` = `hybrid` (default)\|`keyword`\|`semantic`, `limit`, `cursor`. Returns `{data: [ItemCard & {score, highlights}], facets: {type: {paper: 12, …}, topic: {…}}}`. |
-| GET | `/search/suggest` | 🌐 | `q` → top 8 `{kind: item\|org\|topic, title, url}` for the ⌘K palette. |
-| POST | `/ask` | 🌐 | Body `{question, filters?: {type[], topic[], from}}`. Responds `text/event-stream` (see below). |
-| POST | `/ask/{qa_id}/rating` | 🌐 | `{rating: 1\|-1, comment?}` → 204. |
-| GET | `/me/ask-history` | 👤 | Past questions. |
+| GET | `/search` | `public` | `q` (required, 2–200 chars), `type[]`, `topic[]`, `from`, `to`, `mode` = `hybrid` (default)\|`keyword`\|`semantic`, `limit`, `cursor`. Returns `{data: [ItemCard & {score, highlights}], facets: {type: {paper: 12, …}, topic: {…}}}`. |
+| GET | `/search/suggest` | `public` | `q` → top 8 `{kind: item\|org\|topic, title, url}` for the ⌘K palette. |
+| POST | `/ask` | `public` | Body `{question, filters?: {type[], topic[], from}}`. Responds `text/event-stream` (see below). |
+| POST | `/ask/{qa_id}/rating` | `public` | `{rating: 1\|-1, comment?}` → 204. |
+| GET | `/me/ask-history` | `member` | Past questions. |
 
 **Ask SSE events**
 ```
@@ -225,46 +225,46 @@ event: error        data: {"type":"llm-unavailable","detail":"…"}
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/me/bookmarks` | 👤 | `type[]`, `cursor` → `[{item: ItemCard, note, created_at}]`. |
-| PUT | `/me/bookmarks/{item_id}` | 👤 | Create or update `{note?}` → 200 (idempotent). For events/opportunities, default reminders are auto-created if `email_reminders` is on. |
-| DELETE | `/me/bookmarks/{item_id}` | 👤 | 204. |
-| GET | `/me/follows` | 👤 | `{topics: Topic[], organizations: Organization[]}`. |
-| PUT | `/me/follows/{target_type}/{target_id}` | 👤 | Follow → 204 (idempotent). |
-| DELETE | `/me/follows/{target_type}/{target_id}` | 👤 | Unfollow → 204. |
-| GET | `/me/feed` | 👤 | "For you" feed: followed topics/orgs first, then trending. Same params as `/items`. |
-| GET | `/me/reminders` | 👤 | Upcoming reminders. |
-| POST | `/me/reminders` | 👤 | `{item_id, remind_at, channel}` → 201. |
-| DELETE | `/me/reminders/{id}` | 👤 | 204. |
-| GET | `/me/notifications` | 👤 | `unread_only`, `cursor`. Header `X-Unread-Count`. |
-| POST | `/me/notifications/read` | 👤 | `{ids[]}` or `{all: true}` → 204. |
-| GET | `/me/collections` | 👤 | My collections. |
-| POST | `/me/collections` | 👤 | `{title, description?, visibility}` → 201. |
-| PATCH | `/me/collections/{id}` | 👤 | Update meta. |
-| DELETE | `/me/collections/{id}` | 👤 | 204. |
-| PUT | `/me/collections/{id}/items/{item_id}` | 👤 | Add/update `{position?, note?}`. |
-| DELETE | `/me/collections/{id}/items/{item_id}` | 👤 | Remove. |
-| GET | `/collections/{owner_slug}/{slug}` | 🌐 | View a public/unlisted collection. |
+| GET | `/me/bookmarks` | `member` | `type[]`, `cursor` → `[{item: ItemCard, note, created_at}]`. |
+| PUT | `/me/bookmarks/{item_id}` | `member` | Create or update `{note?}` → 200 (idempotent). For events/opportunities, default reminders are auto-created if `email_reminders` is on. |
+| DELETE | `/me/bookmarks/{item_id}` | `member` | 204. |
+| GET | `/me/follows` | `member` | `{topics: Topic[], organizations: Organization[]}`. |
+| PUT | `/me/follows/{target_type}/{target_id}` | `member` | Follow → 204 (idempotent). |
+| DELETE | `/me/follows/{target_type}/{target_id}` | `member` | Unfollow → 204. |
+| GET | `/me/feed` | `member` | "For you" feed: followed topics/orgs first, then trending. Same params as `/items`. |
+| GET | `/me/reminders` | `member` | Upcoming reminders. |
+| POST | `/me/reminders` | `member` | `{item_id, remind_at, channel}` → 201. |
+| DELETE | `/me/reminders/{id}` | `member` | 204. |
+| GET | `/me/notifications` | `member` | `unread_only`, `cursor`. Header `X-Unread-Count`. |
+| POST | `/me/notifications/read` | `member` | `{ids[]}` or `{all: true}` → 204. |
+| GET | `/me/collections` | `member` | My collections. |
+| POST | `/me/collections` | `member` | `{title, description?, visibility}` → 201. |
+| PATCH | `/me/collections/{id}` | `member` | Update meta. |
+| DELETE | `/me/collections/{id}` | `member` | 204. |
+| PUT | `/me/collections/{id}/items/{item_id}` | `member` | Add/update `{position?, note?}`. |
+| DELETE | `/me/collections/{id}/items/{item_id}` | `member` | Remove. |
+| GET | `/collections/{owner_slug}/{slug}` | `public` | View a public/unlisted collection. |
 
 ### 3.7 Learning paths
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/learning-paths` | 🌐 | `level[]`, `topic` → list with `progress` if signed in. |
-| GET | `/learning-paths/{slug}` | 🌐 | Path with steps (+ `completed` per step if signed in). |
-| PUT | `/learning-paths/{slug}/steps/{step_id}/complete` | 👤 | Mark complete → 204. |
-| DELETE | `/learning-paths/{slug}/steps/{step_id}/complete` | 👤 | Unmark → 204. |
-| GET | `/me/learning` | 👤 | Paths in progress. |
+| GET | `/learning-paths` | `public` | `level[]`, `topic` → list with `progress` if signed in. |
+| GET | `/learning-paths/{slug}` | `public` | Path with steps (+ `completed` per step if signed in). |
+| PUT | `/learning-paths/{slug}/steps/{step_id}/complete` | `member` | Mark complete → 204. |
+| DELETE | `/learning-paths/{slug}/steps/{step_id}/complete` | `member` | Unmark → 204. |
+| GET | `/me/learning` | `member` | Paths in progress. |
 
 ### 3.8 Submissions (community)
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| POST | `/submissions/prefill` | 👤 | `{url, item_type}` → AI-suggested draft fields (SSRF-guarded fetch). `503` if AI unavailable (form still works manually). |
-| POST | `/submissions` | 👤 | `{item_type, title, url, description, topics[], organization_id?, event?|opportunity?|resource?}` → 201 `{submission}`; `409 duplicate` with `existing` ItemCard. |
-| GET | `/me/submissions` | 👤 | My submissions and their statuses. |
-| PATCH | `/me/submissions/{id}` | 👤 | Edit while `pending` or `changes_requested` (re-enters queue). |
+| POST | `/submissions/prefill` | `member` | `{url, item_type}` → AI-suggested draft fields (SSRF-guarded fetch). `503` if AI unavailable (form still works manually). |
+| POST | `/submissions` | `member` | `{item_type, title, url, description, topics[], organization_id?, event?|opportunity?|resource?}` → 201 `{submission}`; `409 duplicate` with `existing` ItemCard. |
+| GET | `/me/submissions` | `member` | My submissions and their statuses. |
+| PATCH | `/me/submissions/{id}` | `member` | Edit while `pending` or `changes_requested` (re-enters queue). |
 
-### 3.9 Moderation 🛡
+### 3.9 Moderation (moderator)
 
 | Method | Path | Description |
 |--------|------|-------------|
@@ -279,7 +279,7 @@ event: error        data: {"type":"llm-unavailable","detail":"…"}
 | GET | `/moderation/review/topics` | Items whose AI topic confidence < threshold. |
 | POST | `/moderation/learning-paths` · PATCH/DELETE `/moderation/learning-paths/{id}` · PUT `/moderation/learning-paths/{id}/steps` | Author and order learning paths. |
 
-### 3.10 Admin 🔑
+### 3.10 Admin (admin)
 
 | Method | Path | Description |
 |--------|------|-------------|
@@ -304,9 +304,9 @@ event: error        data: {"type":"llm-unavailable","detail":"…"}
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/me/api-keys` | 👤 | List (prefix, name, scopes, last_used_at). |
-| POST | `/me/api-keys` | 👤 | `{name}` → 201 `{key}` (**only time the full key is shown**). |
-| DELETE | `/me/api-keys/{id}` | 👤 | Revoke. |
+| GET | `/me/api-keys` | `member` | List (prefix, name, scopes, last_used_at). |
+| POST | `/me/api-keys` | `member` | `{name}` → 201 `{key}` (**only time the full key is shown**). |
+| DELETE | `/me/api-keys/{id}` | `member` | Revoke. |
 
 ### 3.12 Feeds (non-JSON)
 
@@ -371,7 +371,7 @@ POST /api/v1/admin/sources
 | `/api/papers`, `/api/news`, … (offset, `total` computed after tag filter) | `/api/v1/papers`, … cursor-paginated, filters in SQL |
 | `/api/fellowships` (subset of jobs) | `/api/v1/opportunities?opportunity_type=fellowship` |
 | `/api/conferences` | `/api/v1/events` |
-| `POST /api/scrape` (unauthenticated, blocking) | `POST /api/v1/admin/sources/{id}/run` (🔑, 202 + background) |
+| `POST /api/scrape` (unauthenticated, blocking) | `POST /api/v1/admin/sources/{id}/run` (`admin`, 202 + background) |
 | `/api/scrape/status` | `/api/v1/admin/ingestion-runs` |
 | CORS `*` with credentials | Explicit origin allow-list |
 | No auth | Cookies + CSRF for web, API keys for integrations |

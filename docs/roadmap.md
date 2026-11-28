@@ -58,7 +58,7 @@ ID format: `<EPIC>-<n>`. "Req" points to [requirements.md](requirements.md). "De
 | E1-1 | Scaffold repo layout (`client/`, `server/`, `infra/`, Makefile, editorconfig, CODEOWNERS) | infra | S | P0 | NFR-MAINT-01 | | M0 | S1 |
 | E1-2 | Docker Compose dev stack: api, worker, beat, postgres+pgvector, redis, mailpit, web | infra | M | P0 | | E1-1 | M0 | S1 |
 | E1-3 | GitHub Actions CI: ruff, mypy, pytest (Postgres service), eslint, tsc, vitest, build | infra | M | P0 | NFR-QUAL-01 | E1-1 | M0 | S1 |
-| E1-4 | Pre-commit hooks + contribution guide (branching, PR template, commit style, review rules) | docs | S | P1 | | E1-1 | M0 | S1 |
+| E1-4 | Pre-commit hooks + contribution guide + PR template, per CODING_STANDARDS.md | docs | S | P1 | | E1-1 | M0 | S1 |
 | E1-5 | Config & secrets management (pydantic-settings, `.env.example`, staging/prod secrets) | infra | S | P0 | NFR-SEC-02 | E1-1 | M0 | S1 |
 | E1-6 | Structured JSON logging with request IDs (API + worker) | api | S | P1 | NFR-OBS-01 | E2-1 | M1 | S3 |
 | E1-7 | Sentry for web, API and worker | infra | S | P1 | NFR-OBS-01 | E1-2 | M1 | S2 |

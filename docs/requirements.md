@@ -164,7 +164,7 @@ Priority: **M** = must (launch), **S** = should, **C** = could (post-launch).
 | NFR-A11Y-01 | Accessibility | WCAG 2.2 AA: keyboard navigable, contrast, focus states, alt text, reduced motion. |
 | NFR-I18N-01 | i18n | UI strings externalised (English first; French next). Dates in user timezone. |
 | NFR-OBS-01 | Observability | Structured JSON logs with request IDs, Sentry errors (web + API + worker), Prometheus metrics, ingestion & LLM cost dashboards. |
-| NFR-QUAL-01 | Quality | ≥ 70 % backend line coverage on services; connector contract tests with recorded fixtures; Playwright smoke tests for core flows; CI must pass to merge. |
+| NFR-QUAL-01 | Quality | ≥ 80 % line coverage on server and client (CI gate); connector contract tests with recorded fixtures; Playwright smoke tests for core flows; CI must pass to merge. |
 | NFR-COST-01 | Cost | Runs on ≤ US$100/month at launch scale (≈ 5k users, 50k items) including LLM spend; LLM usage metered and capped per day. |
 | NFR-AI-01 | Responsible AI | AI output labelled; Ask answers only from retrieved items with citations; prompts and outputs logged for evaluation; an offline eval set gates prompt/model changes. |
 | NFR-MAINT-01 | Maintainability | Adding a new source of an existing connector type needs no code. Adding a connector type is one class + tests. |

@@ -10,16 +10,18 @@ search and "Ask SafetyPulse".
 
 > **Status:** design phase. Start with the docs.
 
-| | |
+| Doc | |
 |---|---|
-| 📘 Overview & index | [docs/README.md](docs/README.md) |
-| 🎯 Requirements | [docs/requirements.md](docs/requirements.md) |
-| 🏗 Architecture | [docs/architecture.md](docs/architecture.md) |
-| 🔌 REST API | [docs/rest-api.md](docs/rest-api.md) |
-| 🗃 Data model | [docs/data-model/](docs/data-model/README.md) |
-| 📐 UML diagrams | [docs/diagrams/DIAGRAMS.md](docs/diagrams/DIAGRAMS.md) |
-| 🎨 Frontend design | [docs/frontend-design/DESIGN.md](docs/frontend-design/DESIGN.md) · [preview](docs/frontend-design/design-preview.html) |
-| 🗺 Roadmap & issues | [docs/roadmap.md](docs/roadmap.md) |
+| Overview & index | [docs/README.md](docs/README.md) |
+| Requirements | [docs/requirements.md](docs/requirements.md) |
+| Architecture | [docs/architecture.md](docs/architecture.md) |
+| REST API | [docs/rest-api.md](docs/rest-api.md) |
+| Data model | [docs/data-model/](docs/data-model/README.md) |
+| UML diagrams | [docs/diagrams/DIAGRAMS.md](docs/diagrams/DIAGRAMS.md) |
+| Frontend design | [docs/frontend-design/DESIGN.md](docs/frontend-design/DESIGN.md) · [preview](docs/frontend-design/design-preview.html) |
+| Roadmap & issues | [docs/roadmap.md](docs/roadmap.md) |
+| Coding standards | [docs/CODING_STANDARDS.md](docs/CODING_STANDARDS.md) |
+| Kickoff slides | [docs/slides.html](docs/slides.html) |
 
 ![Home](docs/screenshots/desktop-home.png)
 

@@ -150,8 +150,8 @@ td{padding:10px 8px;border-bottom:1px solid var(--border)}
   <button data-screen="ask" aria-pressed="false">Ask</button>
   <button data-screen="admin" aria-pressed="false">Admin · Sources</button>
   <span class="sp"></span>
-  <button id="toggleDevice" aria-pressed="false">📱 Mobile</button>
-  <button id="toggleTheme" aria-pressed="false">🌙 Dark</button>
+  <button id="toggleDevice" aria-pressed="false">Mobile</button>
+  <button id="toggleTheme" aria-pressed="false">Dark</button>
   <span style="opacity:.7">Sample data only</span>
 </div>
 
@@ -164,10 +164,10 @@ td{padding:10px 8px;border-bottom:1px solid var(--border)}
     <nav class="nav" aria-label="Primary">
       <a href="#" class="on">Feed</a><a href="#">Research</a><a href="#">Policy</a><a href="#">Events</a><a href="#">Opportunities</a><a href="#">Learn</a>
     </nav>
-    <div class="search" role="search">🔎 Search papers, orgs, topics… <kbd>⌘K</kbd></div>
+    <div class="search" role="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> Search papers, orgs, topics… <kbd>⌘K</kbd></div>
     <span class="spacer"></span>
     <button class="btn hide-sm">✦ Ask</button>
-    <button class="btn ghost" aria-label="Notifications (3 unread)">🔔</button>
+    <button class="btn ghost" aria-label="Notifications (3 unread)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
     <div class="avatar" aria-label="Account">AK</div>
   </header>
 
@@ -189,7 +189,7 @@ td{padding:10px 8px;border-bottom:1px solid var(--border)}
       </section>
       <aside>
         <div class="panel">
-          <h2>⏰ Closing soon</h2>
+          <h2>Closing soon</h2>
           <div class="dl"><span>Research fellowship · Winter cohort</span><span class="badge soon tabular">3 days</span></div>
           <div class="dl"><span>Safety workshop @ major ML conference: papers</span><span class="badge soon tabular">6 days</span></div>
           <div class="dl"><span>Pan-African AI governance grant</span><span class="badge mid tabular">19 days</span></div>
@@ -197,13 +197,13 @@ td{padding:10px 8px;border-bottom:1px solid var(--border)}
           <p style="margin:10px 0 0"><a href="#">Open calendar →</a></p>
         </div>
         <div class="panel">
-          <h2>🧭 Start here</h2>
+          <h2>Start here</h2>
           <div class="path"><div style="flex:1"><b>Intro to AI Safety</b><div class="prog"><i style="width:60%"></i></div></div><span class="tabular" style="color:var(--muted);font-size:13px">6/10</span></div>
           <div class="path"><div style="flex:1"><b>Interpretability 101</b><div class="prog"><i style="width:10%"></i></div></div><span class="tabular" style="color:var(--muted);font-size:13px">1/9</span></div>
           <div class="path"><div style="flex:1"><b>AI Governance in Africa</b><div class="prog"><i style="width:0"></i></div></div><span style="color:var(--muted);font-size:13px">New</span></div>
         </div>
         <div class="panel">
-          <h2>📈 Trending this week</h2>
+          <h2>Trending this week</h2>
           <div class="dl"><span>Scaling monosemantic features to frontier models</span><span style="color:var(--muted)">paper</span></div>
           <div class="dl"><span>Continental AI strategy: implementation update</span><span style="color:var(--muted)">policy</span></div>
           <div class="dl"><span>What we learned running 40 eval sprints</span><span style="color:var(--muted)">news</span></div>
@@ -219,7 +219,7 @@ td{padding:10px 8px;border-bottom:1px solid var(--border)}
         <h1>Opportunities</h1>
         <p class="sub">Jobs, fellowships, internships, grants and programs in AI safety.</p>
         <div class="chips" aria-label="Quick filters">
-          <span class="chip on">✓ Open to me</span><span class="chip on">🌍 Africa-friendly</span><span class="chip">Remote</span><span class="chip">Fellowships</span><span class="chip">Grants</span><span class="chip">Closing in 14 days</span><span class="chip">⚙ More filters</span>
+          <span class="chip on">✓ Open to me</span><span class="chip on">Africa-friendly</span><span class="chip">Remote</span><span class="chip">Fellowships</span><span class="chip">Grants</span><span class="chip">Closing in 14 days</span><span class="chip">More filters</span>
         </div>
         <div class="row" style="margin-bottom:12px;color:var(--muted);font-size:13.5px"><span>23 results</span><span class="spacer"></span><span>Sort: <b style="color:var(--text)">Deadline ↑</b></span></div>
         <div id="oppList"></div>
@@ -227,12 +227,12 @@ td{padding:10px 8px;border-bottom:1px solid var(--border)}
       <aside>
         <div class="panel">
           <h2>Why "Open to me"?</h2>
-          <p style="margin:0;color:var(--muted);font-size:14px">Based on your profile (🇷🇼 Rwanda · student), we show roles that are remote or explicitly accept applicants from your region. <a href="#">Edit profile</a></p>
+          <p style="margin:0;color:var(--muted);font-size:14px">Based on your profile (Rwanda · student), we show roles that are remote or explicitly accept applicants from your region. <a href="#">Edit profile</a></p>
         </div>
         <div class="panel">
           <h2>Get these by email</h2>
           <p style="margin:0 0 10px;color:var(--muted);font-size:14px">Weekly digest of new Africa-friendly opportunities.</p>
-          <button class="btn primary">Subscribe</button> <button class="btn">📅 iCal</button>
+          <button class="btn primary">Subscribe</button> <button class="btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> iCal</button>
         </div>
       </aside>
     </div>
@@ -244,13 +244,13 @@ td{padding:10px 8px;border-bottom:1px solid var(--border)}
       <article>
         <div class="meta"><span class="type" style="--c:var(--t-opportunity)">Fellowship</span>·<span>Sample Research Institute</span>·<span>Posted 20 Nov 2026</span></div>
         <h1 style="margin-top:6px">AI Safety Research Fellowship: Winter 2027 cohort</h1>
-        <div class="row" style="margin-top:8px"><span class="badge soon">Closes in 3 days · 30 Nov 2026, 23:59 UTC</span><span class="tag">🌐 Remote</span><span class="tag">🌍 Africa-eligible</span><span class="tag">💵 Stipend</span></div>
+        <div class="row" style="margin-top:8px"><span class="badge soon">Closes in 3 days · 30 Nov 2026, 23:59 UTC</span><span class="tag">Remote</span><span class="tag">Africa-eligible</span><span class="tag">Stipend</span></div>
         <div class="detail-actions">
           <a class="btn primary" href="#">Apply on source site ↗</a>
-          <button class="btn">🔖 Saved</button>
-          <button class="btn">⏰ Remind me</button>
-          <button class="btn">📅 Add to calendar</button>
-          <button class="btn ghost">↗ Share</button>
+          <button class="btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> Saved</button>
+          <button class="btn">Remind me</button>
+          <button class="btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Add to calendar</button>
+          <button class="btn ghost">Share</button>
         </div>
         <div class="callout">
           <div style="margin-bottom:6px"><span class="ai">✦ AI summary</span><span style="font-size:12px;color:var(--muted)">Generated from the source page · <a href="#">report a problem</a></span></div>
@@ -285,7 +285,7 @@ td{padding:10px 8px;border-bottom:1px solid var(--border)}
       <div class="panel answer" style="margin-top:16px" aria-live="polite">
         <p>Recent work clusters into three approaches. <b>Task-based capability evaluations</b> measure whether a model can complete specific hazardous sub-tasks end to end <span class="cite">1</span><span class="cite">3</span>. <b>Elicitation-focused methods</b> add fine-tuning or scaffolding to estimate an upper bound on what a model could do, rather than what it does by default <span class="cite">2</span>.</p>
         <p>A third line of work studies <b>evaluation validity</b>: whether results transfer across prompts and whether models can recognise test conditions <span class="cite">4</span>. Several policy documents now reference such evaluations as a precondition for deployment <span class="cite">5</span><span class="cursor"></span></p>
-        <div class="row" style="margin-top:12px;font-size:13px;color:var(--muted)"><span>Was this helpful?</span><button class="btn ghost">👍</button><button class="btn ghost">👎</button><span class="spacer"></span><button class="btn ghost">Copy</button><button class="btn ghost">Share</button></div>
+        <div class="row" style="margin-top:12px;font-size:13px;color:var(--muted)"><span>Was this helpful?</span><button class="btn ghost">Helpful</button><button class="btn ghost">Not helpful</button><span class="spacer"></span><button class="btn ghost">Copy</button><button class="btn ghost">Share</button></div>
       </div>
       <h2>Sources</h2>
       <div class="panel" id="sources"></div>
@@ -313,7 +313,7 @@ td{padding:10px 8px;border-bottom:1px solid var(--border)}
   </main>
 
   <nav class="bottombar" aria-label="Mobile">
-    <a href="#" class="on">🏠<span>Home</span></a><a href="#">🧭<span>Explore</span></a><a href="#">✦<span>Ask</span></a><a href="#">🔖<span>Saved</span></a><a href="#">👤<span>Me</span></a>
+    <a href="#" class="on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a><a href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6z"/></svg><span>Explore</span></a><a href="#">✦<span>Ask</span></a><a href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>Saved</span></a><a href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Me</span></a>
   </nav>
 </div>
 
@@ -321,16 +321,16 @@ td{padding:10px 8px;border-bottom:1px solid var(--border)}
 const T = {paper:'var(--t-paper)',news:'var(--t-news)',policy:'var(--t-policy)',event:'var(--t-event)',opportunity:'var(--t-opportunity)',resource:'var(--t-resource)'};
 const feed = [
   {t:'paper',label:'Paper',org:'arXiv · 3 authors',when:'2 h ago',title:'Sparse feature circuits explain refusal behaviour in instruction-tuned models',sum:'Identifies a small set of interpretable features that causally mediate refusals, and shows editing them changes behaviour predictably across prompts.',tags:['Interpretability','Refusals'],ai:true},
-  {t:'opportunity',label:'Fellowship',org:'Sample Research Institute',when:'1 d ago',title:'AI Safety Research Fellowship: Winter 2027 cohort',sum:'Ten-week remote program with mentorship, stipend and compute; open worldwide, no publications required.',tags:['Alignment'],ai:true,badge:['soon','Closes in 3 days'],extra:['🌐 Remote','🌍 Africa-eligible'],bm:true},
+  {t:'opportunity',label:'Fellowship',org:'Sample Research Institute',when:'1 d ago',title:'AI Safety Research Fellowship: Winter 2027 cohort',sum:'Ten-week remote program with mentorship, stipend and compute; open worldwide, no publications required.',tags:['Alignment'],ai:true,badge:['soon','Closes in 3 days'],extra:['Remote','Africa-eligible'],bm:true},
   {t:'policy',label:'Policy · Africa',org:'Continental body',when:'2 d ago',title:'Continental AI strategy: first implementation progress report published',sum:'Reports on national strategy adoption, proposes a shared evaluation capacity and calls for regional safety research funding.',tags:['Governance','Africa'],ai:true},
   {t:'event',label:'Workshop',org:'Kigali · Hybrid',when:'3 d ago',title:'Responsible AI & Safety Workshop at a regional ML school',sum:'Two-day workshop with tutorials on evals and red-teaming; travel grants available for students in Africa.',tags:['Evals','Community'],ai:true,badge:['mid','Applications close in 19 days']},
   {t:'news',label:'Blog',org:'Alignment research blog',when:'4 d ago',title:'What we learned running 40 evaluation sprints',sum:'Practical lessons on designing tasks, avoiding contamination and reporting uncertainty in capability evaluations.',tags:['Evals'],ai:true},
 ];
 const opps = [
-  {t:'opportunity',label:'Fellowship',org:'Sample Research Institute',when:'Remote',title:'AI Safety Research Fellowship: Winter 2027 cohort',sum:'Ten-week mentored research program with stipend and compute credits.',tags:['Alignment','Interpretability'],badge:['soon','Closes in 3 days'],extra:['🌐 Remote','🌍 Africa-eligible','💵 Stipend'],ai:true,bm:true},
-  {t:'opportunity',label:'Grant',org:'Sample Foundation',when:'Africa',title:'Pan-African AI governance research grants (up to $50k)',sum:'Funding for policy research on AI risk and governance led by African institutions.',tags:['Governance'],badge:['mid','Closes in 19 days'],extra:['🌍 Africa-only'],ai:true},
-  {t:'opportunity',label:'Internship',org:'Sample Evals Lab',when:'Remote · EMEA',title:'Research internship: dangerous capability evaluations',sum:'Six-month paid internship building and validating evaluation tasks.',tags:['Evals'],badge:['mid','Closes in 26 days'],extra:['🌐 Remote (EMEA)','💵 Paid'],ai:true},
-  {t:'opportunity',label:'Job',org:'Sample Safety Org',when:'Remote',title:'Research engineer, interpretability tooling',sum:'Build open-source tooling for mechanistic interpretability research.',tags:['Interpretability','Engineering'],badge:['ok','Rolling'],extra:['🌐 Remote','🛂 Visa N/A'],ai:true},
+  {t:'opportunity',label:'Fellowship',org:'Sample Research Institute',when:'Remote',title:'AI Safety Research Fellowship: Winter 2027 cohort',sum:'Ten-week mentored research program with stipend and compute credits.',tags:['Alignment','Interpretability'],badge:['soon','Closes in 3 days'],extra:['Remote','Africa-eligible','Stipend'],ai:true,bm:true},
+  {t:'opportunity',label:'Grant',org:'Sample Foundation',when:'Africa',title:'Pan-African AI governance research grants (up to $50k)',sum:'Funding for policy research on AI risk and governance led by African institutions.',tags:['Governance'],badge:['mid','Closes in 19 days'],extra:['Africa only'],ai:true},
+  {t:'opportunity',label:'Internship',org:'Sample Evals Lab',when:'Remote · EMEA',title:'Research internship: dangerous capability evaluations',sum:'Six-month paid internship building and validating evaluation tasks.',tags:['Evals'],badge:['mid','Closes in 26 days'],extra:['Remote (EMEA)','Paid'],ai:true},
+  {t:'opportunity',label:'Job',org:'Sample Safety Org',when:'Remote',title:'Research engineer, interpretability tooling',sum:'Build open-source tooling for mechanistic interpretability research.',tags:['Interpretability','Engineering'],badge:['ok','Rolling'],extra:['Remote','Visa not needed'],ai:true},
 ];
 function card(i){
   const extra=(i.extra||[]).map(x=>`<span class="tag">${x}</span>`).join('');
@@ -374,7 +374,7 @@ function show(id){
 }
 document.querySelectorAll('[data-screen]').forEach(b=>b.onclick=()=>show(b.dataset.screen));
 const tb=document.getElementById('toggleTheme');
-tb.onclick=()=>{const d=document.documentElement.dataset.theme==='dark';document.documentElement.dataset.theme=d?'':'dark';tb.setAttribute('aria-pressed',!d);tb.textContent=d?'🌙 Dark':'☀️ Light'};
+tb.onclick=()=>{const d=document.documentElement.dataset.theme==='dark';document.documentElement.dataset.theme=d?'':'dark';tb.setAttribute('aria-pressed',!d);tb.textContent=d?'Dark':'Light'};
 const dv=document.getElementById('toggleDevice');
 dv.onclick=()=>{const m=document.getElementById('stage').classList.toggle('mobile');dv.setAttribute('aria-pressed',m)};
 const params=new URLSearchParams(location.search);

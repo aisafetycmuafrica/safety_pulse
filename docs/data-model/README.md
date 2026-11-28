@@ -10,7 +10,7 @@ PostgreSQL 16 with `pgvector`, `pg_trgm` and `citext`. 34 tables in 7 areas.
 
 | File | What | Edit? |
 |------|------|-------|
-| [model.py](model.py) | **Source of truth**: tables, columns, enums, descriptions | ✅ edit this |
+| [model.py](model.py) | **Source of truth**: tables, columns, enums, descriptions | Yes, edit this |
 | [erd.puml](erd.puml) / [erd.png](erd.png) / [erd.svg](erd.svg) | PlantUML ERD + renders | generated |
 | [data-model.xmi](data-model.xmi) | UML 2.5.1 XMI (import into Papyrus, StarUML, Enterprise Architect, MagicDraw) | generated |
 | [data-dictionary.md](data-dictionary.md) | Every table and column with constraints and notes | generated |
