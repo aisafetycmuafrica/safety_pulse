@@ -11,3 +11,4 @@ node_modules/
 
 # Local maintainer tools (not shared)
 scripts/
+CODING_STANDARDS_TEMPLATE.md
