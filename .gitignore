@@ -12,3 +12,24 @@ node_modules/
 # Local maintainer tools (not shared)
 scripts/
 CODING_STANDARDS_TEMPLATE.md
+
+# Python tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# Node / Next.js tooling
+coverage/
+.turbo/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build output
+dist/
+build/
+out/

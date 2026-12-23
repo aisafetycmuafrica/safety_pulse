@@ -25,6 +25,18 @@ search and "Ask SafetyPulse".
 
 ![Home](docs/screenshots/desktop-home.png)
 
+## Repository layout
+
+| Folder | What |
+|--------|------|
+| `client/` | Next.js web app |
+| `server/` | FastAPI API and Celery workers |
+| `infra/` | Docker Compose, Dockerfiles, deploy config |
+| `docs/` | Design docs, diagrams, roadmap, coding standards |
+| `.github/` | CI workflows, PR template, CODEOWNERS |
+
+Details: [docs/architecture.md §7](docs/architecture.md#7-repository-layout). Run `make help` for the developer tasks.
+
 ## Working on the docs
 
 ```bash

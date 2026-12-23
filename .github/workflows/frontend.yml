@@ -36,15 +36,15 @@ jobs:
 
       # Skip the checks (but still pass) when a pull request does not touch client/
       # or this file (E1-3, issue #17). Pushes to main always run them: Deploy waits for
-      # this workflow to succeed on main. Until client/ exists (E1-1), the checks are
-      # skipped so CI stays green.
+      # this workflow to succeed on main. Until the client app exists (client/package.json,
+      # added in E6-1), the checks are skipped so CI stays green.
       - name: Check whether the client changed
         id: changes
         working-directory: .
         run: |
-          if [ ! -d client ]; then
+          if [ ! -f client/package.json ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "client/ does not exist yet; frontend checks skipped." >> "$GITHUB_STEP_SUMMARY"
+            echo "client/package.json does not exist yet; frontend checks skipped." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           if [ "${{ github.event_name }}" != "pull_request" ]; then
