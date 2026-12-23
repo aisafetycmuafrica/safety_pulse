@@ -5,7 +5,7 @@ tool config, AI instruction, and PR checklist item traces back to a rule defined
 
 | | |
 |---|---|
-| **Frontend** | Next.js 14 (App Router) + React 18 + TypeScript 5 + Tailwind CSS + shadcn/ui, in `client/` |
+| **Frontend** | Next.js 16 (App Router) + React 19 + TypeScript 5 + Tailwind CSS 4 + shadcn/ui, in `client/` |
 | **Backend** | Python 3.13 + FastAPI + SQLAlchemy 2 (async) + Pydantic v2 + Celery, in `server/` |
 | **Database** | PostgreSQL 16 with pgvector, migrations with Alembic; Redis for queues and cache |
 | **Hosting** | Vercel (client) + a container host for the server, worker and databases (final pick in M0) |

@@ -121,4 +121,4 @@ Item-type colours (dot + left border on cards): paper `#2563EB`, news `#0891B2`,
 - i18n-ready: all strings in `messages/en.json` (next-intl). French is the second locale.
 
 ## 8. Frontend tech
-Next.js 14 App Router · TypeScript strict · Tailwind + shadcn/ui · TanStack Query (client data) · `openapi-typescript` + `openapi-fetch` (generated client) · react-hook-form + zod · next-intl · Playwright + axe · Vitest + Testing Library · Plausible analytics (privacy-friendly).
+Next.js 16 App Router · React 19 · TypeScript strict · Tailwind 4 + shadcn/ui (Radix) · TanStack Query (client data) · `openapi-typescript` + `openapi-fetch` (generated client) · react-hook-form + zod · next-intl · Playwright + axe · Vitest + Testing Library · Plausible analytics (privacy-friendly).
