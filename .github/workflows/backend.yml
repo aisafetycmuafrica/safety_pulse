@@ -36,15 +36,15 @@ jobs:
 
       # Skip the checks (but still pass) when a pull request does not touch server/
       # or this file (E1-3, issue #17). Pushes to main always run them: Deploy waits for
-      # this workflow to succeed on main. Until server/ exists (E1-1), the checks are
-      # skipped so CI stays green.
+      # this workflow to succeed on main. Until the server app exists (server/pyproject.toml,
+      # added in E2-1), the checks are skipped so CI stays green.
       - name: Check whether the server changed
         id: changes
         working-directory: .
         run: |
-          if [ ! -d server ]; then
+          if [ ! -f server/pyproject.toml ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "server/ does not exist yet; backend checks skipped." >> "$GITHUB_STEP_SUMMARY"
+            echo "server/pyproject.toml does not exist yet; backend checks skipped." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           if [ "${{ github.event_name }}" != "pull_request" ]; then

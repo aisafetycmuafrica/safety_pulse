@@ -1,0 +1,18 @@
+# Code owners: GitHub requests a review from these people on every PR that touches the path.
+# The last matching line wins.
+#
+# Intended owners (docs/CODING_STANDARDS.md, team table):
+#   client/            web pair (P6, P7)
+#   server/            API pair (P2, P3)
+#   infra/, .github/   platform (P1)
+#   docs/              everyone; the maintainer approves
+#
+# Team GitHub handles are still TBD, so every path points to the maintainer for now.
+# Replace @godsakani with the real handles at kickoff.
+
+*            @godsakani
+/client/     @godsakani
+/server/     @godsakani
+/infra/      @godsakani
+/.github/    @godsakani
+/docs/       @godsakani
