@@ -1,26 +1,52 @@
 # server
 
-The SafetyPulse backend: Python 3.13, FastAPI, SQLAlchemy 2 (async), Pydantic v2, Alembic, and
-Celery workers for ingestion, AI enrichment and email.
+The SafetyPulse backend: Python 3.13, FastAPI, SQLAlchemy 2 (async), Pydantic v2, and later Alembic
+and Celery workers for ingestion, AI enrichment and email.
 
-This folder is a placeholder until the app is scaffolded.
+## Run it
 
-| What | Issue |
-|------|-------|
-| FastAPI app skeleton, settings, async DB session, health checks | E2-1 (#19) |
-| Alembic and the initial migration | E2-2 (#20) |
-| Celery worker and scheduler | E3-1 (#24) |
+You need [uv](https://docs.astral.sh/uv/). It installs Python 3.13 for you.
 
-Planned layout (see [architecture.md §3 and §7](../docs/architecture.md#3-backend-internal-structure)):
+```bash
+cd server
+uv sync                                   # install dependencies into .venv
+uv run uvicorn app.main:app --reload      # http://localhost:8000/api/v1/docs
+```
+
+| Endpoint | What |
+|----------|------|
+| `GET /api/v1/health` | Liveness: `{"status": "ok"}` while the process is up |
+| `GET /api/v1/ready` | Readiness: 200 when Postgres and Redis answer, 503 otherwise |
+| `GET /api/v1/docs` | Swagger UI; the spec is at `/api/v1/openapi.json` |
+
+Until the Docker Compose stack exists (E1-2), `/ready` returns 503 unless Postgres and Redis run
+locally. Settings come from environment variables or `server/.env`: `DATABASE_URL`, `REDIS_URL`,
+`ENVIRONMENT`, `CORS_ORIGINS` (see `app/core/config.py`).
+
+## Check it
+
+```bash
+uv run ruff check .          # lint
+uv run ruff format --check . # formatting
+uv run mypy                  # types (strict)
+uv run pytest                # tests
+```
+
+CI runs the same checks on every pull request that touches `server/`.
+
+## Layout
 
 ```
 server/
-├── app/<module>/            # router.py, schemas.py, service.py, repository.py, models.py, tasks.py
-├── app/sources/connectors/  # one file per connector type
-├── migrations/              # Alembic
-├── tests/                   # unit, integration, connector fixtures
-└── pyproject.toml           # managed with uv
+├── app/
+│   ├── main.py          # create_app(): middleware, routers under /api/v1
+│   ├── core/            # settings, database engine/session, Redis client
+│   └── <module>/        # one folder per feature: router, schemas, service, repository, models, tasks
+├── tests/               # mirrors app/: tests/<module>/test_<topic>.py
+└── pyproject.toml       # dependencies, ruff, mypy and pytest config
 ```
 
-API contract: [docs/rest-api.md](../docs/rest-api.md). Data model: [docs/data-model/](../docs/data-model/README.md).
-Naming and code rules: [docs/CODING_STANDARDS.md](../docs/CODING_STANDARDS.md).
+How modules are structured: [docs/architecture.md §3](../docs/architecture.md#3-backend-internal-structure).
+API contract: [docs/rest-api.md](../docs/rest-api.md). Code rules: [docs/CODING_STANDARDS.md](../docs/CODING_STANDARDS.md).
+
+Next issues that build on this: E2-2 migrations (#20), E2-4 errors and pagination (#22), E1-5 config and secrets (#18).
