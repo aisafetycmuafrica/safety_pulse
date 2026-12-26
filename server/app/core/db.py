@@ -1,4 +1,5 @@
 # Author: Godwill Nkwain <gnyong@andrew.cmu.edu>
+# Contributors: Noupouwo Dongmo Stephane Merci <merci.noupouwo@gmail.com>
 """Async database engine, session factory and connectivity check."""
 
 from collections.abc import AsyncIterator
@@ -18,7 +19,8 @@ from app.core.config import get_settings
 @lru_cache
 def get_engine() -> AsyncEngine:
     """Return the shared engine, created lazily so importing stays side-effect free."""
-    return create_async_engine(get_settings().database_url, pool_pre_ping=True)
+    url = get_settings().database_url.get_secret_value()
+    return create_async_engine(url, pool_pre_ping=True)
 
 
 @lru_cache

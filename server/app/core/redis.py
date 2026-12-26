@@ -1,4 +1,5 @@
 # Author: Godwill Nkwain <gnyong@andrew.cmu.edu>
+# Contributors: Noupouwo Dongmo Stephane Merci <merci.noupouwo@gmail.com>
 """Redis client factory and connectivity check."""
 
 from functools import lru_cache
@@ -11,7 +12,8 @@ from app.core.config import get_settings
 @lru_cache
 def get_redis() -> Redis:
     """Return the shared Redis client, created on first use."""
-    return Redis.from_url(get_settings().redis_url, socket_connect_timeout=2)
+    url = get_settings().redis_url.get_secret_value()
+    return Redis.from_url(url, socket_connect_timeout=2)
 
 
 async def check_redis() -> bool:
