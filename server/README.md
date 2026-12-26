@@ -20,8 +20,11 @@ uv run uvicorn app.main:app --reload      # http://localhost:8000/api/v1/docs
 | `GET /api/v1/docs` | Swagger UI; the spec is at `/api/v1/openapi.json` |
 
 Until the Docker Compose stack exists (E1-2), `/ready` returns 503 unless Postgres and Redis run
-locally. Settings come from environment variables or `server/.env`: `DATABASE_URL`, `REDIS_URL`,
-`ENVIRONMENT`, `CORS_ORIGINS` (see `app/core/config.py`).
+locally.
+
+Settings come from environment variables or `server/.env`. The defaults suit local development; to
+change them, `cp .env.example .env`. All variables, and how staging and production get their secrets:
+[docs/configuration.md](../docs/configuration.md).
 
 ## Check it
 
@@ -49,4 +52,4 @@ server/
 How modules are structured: [docs/architecture.md §3](../docs/architecture.md#3-backend-internal-structure).
 API contract: [docs/rest-api.md](../docs/rest-api.md). Code rules: [docs/CODING_STANDARDS.md](../docs/CODING_STANDARDS.md).
 
-Next issues that build on this: E2-2 migrations (#20), E2-4 errors and pagination (#22), E1-5 config and secrets (#18).
+Next issues that build on this: E2-2 migrations (#20), E2-4 errors and pagination (#22).

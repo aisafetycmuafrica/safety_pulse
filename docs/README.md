@@ -14,6 +14,7 @@ follow these docs; when the design changes, update the doc in the same PR.
 | [requirements.md](requirements.md) | Vision, personas, scope, functional (FR-*) and non-functional (NFR-*) requirements |
 | [architecture.md](architecture.md) | System architecture, tech stack, repo layout, key design decisions (ADRs) |
 | [rest-api.md](rest-api.md) | REST API v1 contract: conventions, auth, every endpoint, errors |
+| [configuration.md](configuration.md) | Environment variables, staging and production secrets, rotation |
 | [data-model/](data-model/README.md) | ERD (PlantUML + PNG), XMI model, table-by-table data dictionary |
 | [diagrams/](diagrams/README.md) | UML: use-case, class, component, sequence + architecture (C4-style) diagrams |
 | [frontend-design/](frontend-design/DESIGN.md) | Information architecture, page specs, design system, interactive preview |
