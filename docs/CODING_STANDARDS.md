@@ -211,11 +211,13 @@ The client follows Next.js App Router conventions.
   `ANTHROPIC_API_KEY`, `TAVILY_API_KEY`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_SECRET`
   and the email provider key
 
+Every variable, and how to rotate or add one: [configuration.md](configuration.md).
+
 | Environment | How secrets are provided |
 |---|---|
 | Local dev | Copy `.env.example` to `.env` and fill in real values |
 | CI | GitHub repository secrets, referenced as `${{ secrets.NAME }}` |
-| Production | Vercel environment variables (client) and the container host's environment variables (server, worker) |
+| Staging and production | Vercel environment variables (client) and the container host's environment variables (server, worker) |
 
 ---
 
