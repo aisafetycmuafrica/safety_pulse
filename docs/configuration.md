@@ -31,7 +31,7 @@ The defaults work without a `.env` file. Fill in a secret only when you work on 
 | `TAVILY_API_KEY` | yes | when the Tavily connector lands | Tavily search |
 
 With `ENVIRONMENT` set to `staging` or `production`, the server refuses to start while
-`DATABASE_URL`, `REDIS_URL` or `CORS_ORIGINS` is missing or still has its local value. The error names
+`DATABASE_URL`, `REDIS_URL` or `CORS_ORIGINS` is missing or still has its default value. The error names
 the variables, never their values. If `ENVIRONMENT` itself is missing the server assumes `local` and
 skips this check, so set it first.
 

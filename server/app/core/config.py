@@ -3,10 +3,14 @@
 """Application settings, read from environment variables and an optional .env file."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal, Self
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ENV_FILE = Path(__file__).parents[2] / ".env"
+DATABASE_SCHEME = "postgresql+asyncpg://"
 
 DEPLOYED_ENVIRONMENTS = frozenset({"staging", "production"})
 
@@ -23,7 +27,7 @@ class Settings(BaseSettings):
     """
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=ENV_FILE,
         extra="ignore",
         # "JWT_SECRET=" in a copied .env.example means "not set", not an empty secret.
         env_ignore_empty=True,
@@ -44,6 +48,14 @@ class Settings(BaseSettings):
     github_client_secret: SecretStr | None = None
     anthropic_api_key: SecretStr | None = None
     tavily_api_key: SecretStr | None = None
+
+    @field_validator("database_url")
+    @classmethod
+    def require_asyncpg_scheme(cls, value: SecretStr) -> SecretStr:
+        """Raise if the URL would select a driver the server does not install."""
+        if not value.get_secret_value().startswith(DATABASE_SCHEME):
+            raise ValueError(f"DATABASE_URL must start with {DATABASE_SCHEME}")
+        return value
 
     @model_validator(mode="after")
     def reject_local_defaults_when_deployed(self) -> Self:

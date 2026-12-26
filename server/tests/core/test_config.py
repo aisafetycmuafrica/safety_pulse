@@ -66,6 +66,16 @@ def test_deployed_settings_reject_an_unchanged_env_example(
         Settings(_env_file=ENV_EXAMPLE)
 
 
+@pytest.mark.parametrize("scheme", ["postgres", "postgresql"])
+def test_database_url_without_asyncpg_driver_is_rejected(
+    monkeypatch: pytest.MonkeyPatch, scheme: str
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", f"{scheme}://app:db-password@db.internal/app")
+    with pytest.raises(ValidationError, match="must start with") as error:
+        Settings()
+    assert "db-password" not in str(error.value)
+
+
 def test_short_jwt_secret_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("JWT_SECRET", "too-short")
     with pytest.raises(ValidationError, match="jwt_secret"):
