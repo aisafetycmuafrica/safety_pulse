@@ -23,9 +23,41 @@ jobs:
     # Keep this name stable: branch protection refers to it as a required check.
     name: Backend lint and tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: server
+    # Tests run against real PostgreSQL and Redis, never SQLite or mocks
+    # (CODING_STANDARDS.md "Testing"). The images match the dev stack (E1-2).
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: safetypulse
+          POSTGRES_PASSWORD: safetypulse
+          POSTGRES_DB: safetypulse_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U safetypulse -d safetypulse_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      ENVIRONMENT: test
+      DATABASE_URL: postgresql+asyncpg://safetypulse:safetypulse@localhost:5432/safetypulse_test
+      REDIS_URL: redis://localhost:6379/0
+      # Service-backed tests fail instead of skipping when a service is missing.
+      REQUIRE_SERVICES: "1"
     steps:
       - name: Check out the repository
         uses: actions/checkout@v5
@@ -81,6 +113,23 @@ jobs:
         if: steps.changes.outputs.run == 'true'
         run: uv run ruff format --check .
 
-      - name: Run tests
+      - name: Type-check
         if: steps.changes.outputs.run == 'true'
-        run: uv run pytest -q
+        run: uv run mypy
+
+      # The data model needs these extensions (docs/data-model/README.md); the dev
+      # stack's init script creates them too.
+      - name: Enable PostgreSQL extensions
+        if: steps.changes.outputs.run == 'true'
+        env:
+          PGPASSWORD: safetypulse
+        run: >-
+          psql -h localhost -U safetypulse -d safetypulse_test -v ON_ERROR_STOP=1
+          -c "CREATE EXTENSION IF NOT EXISTS vector"
+          -c "CREATE EXTENSION IF NOT EXISTS pg_trgm"
+          -c "CREATE EXTENSION IF NOT EXISTS citext"
+
+      # Fails below 80% line coverage (fail_under in pyproject.toml).
+      - name: Run tests with coverage
+        if: steps.changes.outputs.run == 'true'
+        run: uv run pytest --cov

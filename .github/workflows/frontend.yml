@@ -23,6 +23,7 @@ jobs:
     # Keep this name stable: branch protection refers to it as a required check.
     name: Frontend lint and tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: client
@@ -77,13 +78,18 @@ jobs:
         if: steps.changes.outputs.run == 'true'
         run: npm run lint
 
+      - name: Check formatting
+        if: steps.changes.outputs.run == 'true'
+        run: npm run format:check
+
       - name: Type-check
         if: steps.changes.outputs.run == 'true'
         run: npm run typecheck
 
-      - name: Run tests
+      # Fails below 80% line coverage (thresholds in vitest.config.mts).
+      - name: Run tests with coverage
         if: steps.changes.outputs.run == 'true'
-        run: npm test
+        run: npm test -- --coverage
 
       - name: Build
         if: steps.changes.outputs.run == 'true'
