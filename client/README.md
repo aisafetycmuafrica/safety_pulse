@@ -19,11 +19,13 @@ npm run dev       # http://localhost:3000
 npm run lint          # ESLint (Next.js rules, no console, no any)
 npm run typecheck     # generates route types, then tsc --noEmit
 npm test              # Vitest + React Testing Library
+npm test -- --coverage  # same, and fails below 80% line coverage (as CI does)
 npm run build         # production build
 npm run format:check  # Prettier (format to fix)
 ```
 
-CI runs lint, typecheck, test and build on every pull request that touches `client/`.
+CI runs lint, format check, typecheck, tests with the 80% coverage gate and build on every pull
+request that touches `client/`.
 
 ## Layout
 

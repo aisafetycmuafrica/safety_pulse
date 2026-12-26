@@ -29,10 +29,13 @@ locally. Settings come from environment variables or `server/.env`: `DATABASE_UR
 uv run ruff check .          # lint
 uv run ruff format --check . # formatting
 uv run mypy                  # types (strict)
-uv run pytest                # tests
+uv run pytest --cov          # tests; fails below 80% line coverage
 ```
 
-CI runs the same checks on every pull request that touches `server/`.
+CI runs the same checks on every pull request that touches `server/`, with PostgreSQL (pgvector)
+and Redis as service containers. Tests in `tests/core/test_services.py` use those real services:
+locally they skip until Postgres and Redis are running; in CI (`REQUIRE_SERVICES=1`) they fail
+instead, so a broken service cannot hide.
 
 ## Layout
 

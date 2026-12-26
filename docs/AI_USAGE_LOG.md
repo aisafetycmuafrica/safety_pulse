@@ -8,4 +8,5 @@ and short.
 
 | Date | Author | Tool / model | Task | PR / commit | What the author reviewed or changed |
 |------|--------|--------------|------|-------------|-------------------------------------|
+| 2026-12-26 | Paola Bashige | Claude (claude.ai) | E1-3 CI: mypy, Postgres and Redis service containers, extension setup, 80% coverage gates, Prettier check; service-backed server tests and three client tests | #17 | TODO before pushing: say what you read, ran or changed yourself |
 | YYYY-MM-DD | Name | e.g. Claude Code | e.g. Draft arXiv connector and its tests | #n | e.g. Rewrote dedupe logic; added two failing-case tests |
