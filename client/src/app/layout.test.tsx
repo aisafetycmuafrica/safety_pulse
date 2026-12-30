@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import messages from "../../messages/en.json";
 
-// next/font only works inside the Next.js compiler; stand in fixed class names.
+// next/font only works inside the Next.js compiler. Use fixed class names instead.
 vi.mock("next/font/google", () => ({
   Inter: () => ({ variable: "font-inter" }),
   Geist_Mono: () => ({ variable: "font-geist-mono" }),
@@ -17,7 +17,7 @@ vi.mock("next-intl/server", () => ({
     messages[namespace][key],
 }));
 
-// The provider needs the Next.js request context; pass children straight through.
+// The provider needs the Next.js request context, so pass children straight through.
 vi.mock("next-intl", () => ({
   NextIntlClientProvider: ({ children }: { children: ReactNode }) => children,
 }));

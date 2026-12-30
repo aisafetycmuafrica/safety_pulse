@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import messages from "../../messages/en.json";
 
-// getRequestConfig only registers the loader with Next.js; return the loader itself
+// getRequestConfig only registers the loader with Next.js. Return the loader itself
 // so the test can call it directly.
 vi.mock("next-intl/server", () => ({
   getRequestConfig: (loader: unknown) => loader,

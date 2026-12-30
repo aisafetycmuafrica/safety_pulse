@@ -39,7 +39,7 @@ async def _require(service: str, reachable: bool) -> None:
     message = f"{service} is not reachable with the configured URL"
     if os.environ.get("REQUIRE_SERVICES") == "1":
         pytest.fail(message)
-    pytest.skip(f"{message}; start it locally to run this test")
+    pytest.skip(f"{message}. Start it locally to run this test")
 
 
 async def test_database_answers_a_query() -> None:

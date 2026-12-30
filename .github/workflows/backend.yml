@@ -117,7 +117,7 @@ jobs:
         if: steps.changes.outputs.run == 'true'
         run: uv run mypy
 
-      # The data model needs these extensions (docs/data-model/README.md); the dev
+      # The data model needs these extensions (docs/data-model/README.md), and the dev
       # stack's init script creates them too.
       - name: Enable PostgreSQL extensions
         if: steps.changes.outputs.run == 'true'
