@@ -14,7 +14,8 @@ cd server
 cp .env.example .env
 ```
 
-The defaults work without a `.env` file. Fill in a secret only when you work on a feature that needs it.
+The defaults work without a `.env` file. The Compose stack also reads `server/.env` if it exists, but
+sets `ENVIRONMENT`, `DATABASE_URL` and `REDIS_URL` itself. Fill in a secret only when you work on a feature that needs it.
 
 ## Variables
 

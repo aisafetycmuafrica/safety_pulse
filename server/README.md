@@ -1,11 +1,12 @@
 # server
 
-The SafetyPulse backend: Python 3.13, FastAPI, SQLAlchemy 2 (async), Pydantic v2, and later Alembic
-and Celery workers for ingestion, AI enrichment and email.
+The SafetyPulse backend: Python 3.13, FastAPI, SQLAlchemy 2 (async), Pydantic v2 and Celery, and
+later Alembic migrations and tasks for ingestion, AI enrichment and email.
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/). It installs Python 3.13 for you.
+`make dev` from the repo root starts the API with everything it depends on
+([infra/README.md](../infra/README.md)). To run only the API on your machine, you need [uv](https://docs.astral.sh/uv/). It installs Python 3.13 for you.
 
 ```bash
 cd server
@@ -19,8 +20,8 @@ uv run uvicorn app.main:app --reload      # http://localhost:8000/api/v1/docs
 | `GET /api/v1/ready` | Readiness: 200 when Postgres and Redis answer, 503 otherwise |
 | `GET /api/v1/docs` | Swagger UI; the spec is at `/api/v1/openapi.json` |
 
-Until the Docker Compose stack exists (E1-2), `/ready` returns 503 unless Postgres and Redis run
-locally.
+`/ready` returns 503 until Postgres and Redis run. To start just those two, from the repo root:
+`docker compose -f infra/docker-compose.yml up -d postgres redis`.
 
 Settings come from environment variables or `server/.env`. The defaults suit local development; to
 change them, `cp .env.example .env`. All variables, and how staging and production get their secrets:
@@ -43,6 +44,7 @@ CI runs the same checks on every pull request that touches `server/`.
 server/
 ├── app/
 │   ├── main.py          # create_app(): middleware, routers under /api/v1
+│   ├── worker.py        # Celery app for the worker and beat
 │   ├── core/            # settings, database engine/session, Redis client
 │   └── <module>/        # one folder per feature: router, schemas, service, repository, models, tasks
 ├── tests/               # mirrors app/: tests/<module>/test_<topic>.py
