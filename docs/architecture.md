@@ -129,7 +129,7 @@ client from OpenAPI (`openapi-typescript`) so contract drift fails the build.
 
 | Env | Where | Notes |
 |-----|-------|-------|
-| Local | `docker compose up` | web, api, worker, beat, postgres(+pgvector), redis, mailpit |
+| Local | `make dev` (Docker Compose) | web, api, worker, beat, postgres(+pgvector), redis, mailpit |
 | Preview | Vercel preview + shared staging API | Every PR gets a web preview |
 | Staging | Same as prod, smaller | Auto-deploy from `main` |
 | Production | Vercel (web) + container host (api ×2, worker ×1, beat ×1) + managed Postgres + managed Redis | Deploy on tagged release; Alembic migrations run as a release step |
@@ -156,7 +156,7 @@ safety_pulse/
 │   ├── migrations/           # Alembic
 │   ├── tests/                # unit, integration, connector fixtures
 │   └── pyproject.toml        # uv-managed
-├── infra/                    # docker-compose, Dockerfiles, deploy config
+├── infra/                    # docker-compose, deploy config
 ├── docs/                     # you are here
 ├── .github/workflows/
 └── Makefile                  # make dev | test | lint | diagrams | seed

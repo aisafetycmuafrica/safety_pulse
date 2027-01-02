@@ -5,7 +5,8 @@ shadcn/ui (Radix) and next-intl.
 
 ## Run it
 
-You need Node 22.12 or later and npm 10 or later.
+`make dev` from the repo root starts the whole stack in Docker
+([infra/README.md](../infra/README.md)). To run only the web app on your machine, you need Node 22.12 or later and npm 10 or later.
 
 ```bash
 cd client

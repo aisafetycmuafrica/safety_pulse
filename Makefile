@@ -20,7 +20,7 @@ help:
 
 dev:
 ifneq ($(HAS_COMPOSE),)
-	docker compose -f infra/docker-compose.yml up --build
+	docker compose -f infra/docker-compose.yml up --build --watch
 else
 	@echo "dev: infra/docker-compose.yml not set up yet (E1-2, #16)"
 endif

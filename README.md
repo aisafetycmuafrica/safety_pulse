@@ -31,11 +31,23 @@ search and "Ask SafetyPulse".
 |--------|------|
 | `client/` | Next.js web app |
 | `server/` | FastAPI API and Celery workers |
-| `infra/` | Docker Compose, Dockerfiles, deploy config |
+| `infra/` | Docker Compose, deploy config |
 | `docs/` | Design docs, diagrams, roadmap, coding standards |
 | `.github/` | CI workflows, PR template, CODEOWNERS |
 
 Details: [docs/architecture.md §7](docs/architecture.md#7-repository-layout). Run `make help` for the developer tasks.
+
+## Run it locally
+
+You only need Docker. From the repo root:
+
+```bash
+make dev
+```
+
+This starts the web app (http://localhost:3000), the API (http://localhost:8000/api/v1/docs), the
+workers, Postgres, Redis and a test inbox. Without `make`, and for troubleshooting, see
+[infra/README.md](infra/README.md).
 
 ## Working on the docs
 
